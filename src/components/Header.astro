@@ -1,0 +1,203 @@
+---
+import { Image } from 'astro:assets';
+import logo from '~/assets/logo.png';
+import logoDark from '~/assets/logo-dark.png';
+import Icon from './Icon.astro';
+import { locales, type Locale } from '~/i18n/config';
+import { localePath, switchLocalePath, stripLocalePrefix } from '~/i18n/paths';
+import { useTranslations } from '~/i18n/ui';
+import { site } from '~/lib/site';
+
+interface Props {
+  locale: Locale;
+  /** Float transparently over a hero until the page is scrolled. */
+  overlay?: boolean;
+}
+
+const { locale, overlay = false } = Astro.props;
+const t = useTranslations(locale);
+const route = stripLocalePrefix(Astro.url.pathname);
+
+const nav = [
+  { href: '/courses', label: t('nav.experiences') },
+  { href: '/about-us', label: t('nav.about') },
+  { href: '/blog', label: t('nav.blog') },
+];
+const isActive = (href: string) => route === href || route.startsWith(`${href}/`);
+---
+
+<header
+  id="site-header"
+  data-overlay={overlay ? '' : undefined}
+  class="group/header fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,color] duration-300"
+>
+  <div class="container-site flex h-[var(--header-h)] items-center gap-6">
+    <a href={localePath(locale, '/')} class="relative block shrink-0" aria-label={`${site.name} — ${t('nav.home')}`}>
+      <Image src={logo} alt="" width={150} densities={[1, 2]} class="logo-light h-auto w-[132px] md:w-[150px]" priority />
+      <Image src={logoDark} alt="" width={150} densities={[1, 2]} class="logo-dark absolute inset-0 h-auto w-[132px] md:w-[150px]" priority />
+    </a>
+
+    <nav class="ml-auto hidden items-center gap-1 lg:flex" aria-label="Main">
+      {
+        nav.map(item => (
+          <a
+            href={localePath(locale, item.href)}
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class="nav-link rounded-full px-4 py-2 text-[0.95rem] font-semibold transition-colors"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="ml-auto flex items-center gap-2 lg:ml-2">
+      <div class="lang hidden items-center rounded-full p-1 text-xs font-bold sm:flex" role="group" aria-label={t('nav.language')}>
+        {
+          locales.map(l => (
+            <a
+              href={switchLocalePath(Astro.url.pathname, l)}
+              hreflang={l}
+              lang={l}
+              aria-current={l === locale ? 'true' : undefined}
+              class="rounded-full px-2.5 py-1.5 uppercase transition-colors"
+            >
+              {l}
+            </a>
+          ))
+        }
+      </div>
+      <button type="button" data-book class="btn btn-sun hidden min-h-11 px-5 sm:inline-flex">
+        <Icon name="calendar" />
+        {t('cta.book')}
+      </button>
+      <button
+        type="button"
+        class="menu-btn grid size-11 place-items-center rounded-full lg:hidden"
+        data-dialog-open="mobile-nav"
+        aria-label={t('nav.menu')}
+      >
+        <Icon name="menu" class="size-6" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog
+  id="mobile-nav"
+  class="m-0 ml-auto h-dvh max-h-none w-[min(24rem,100vw)] max-w-none bg-sand p-0 text-ink"
+  aria-label={t('nav.menu')}
+>
+  <div class="flex h-full flex-col p-6">
+    <div class="flex items-center justify-between">
+      <Image src={logo} alt={site.name} width={132} densities={[1, 2]} class="h-auto w-[132px]" />
+      <button type="button" data-dialog-close class="grid size-11 place-items-center rounded-full bg-white" aria-label={t('nav.close')}>
+        <Icon name="close" class="size-6" />
+      </button>
+    </div>
+    <nav class="mt-12 flex flex-col gap-1" aria-label="Mobile">
+      <a href={localePath(locale, '/')} data-dialog-close class="font-display rounded-2xl px-3 py-3 text-3xl hover:bg-white">{t('nav.home')}</a>
+      {
+        nav.map(item => (
+          <a
+            href={localePath(locale, item.href)}
+            data-dialog-close
+            aria-current={isActive(item.href) ? 'page' : undefined}
+            class="font-display rounded-2xl px-3 py-3 text-3xl hover:bg-white aria-[current=page]:text-brand-green"
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+    <div class="mt-auto space-y-4">
+      <button type="button" data-book class="btn btn-primary w-full">
+        <Icon name="calendar" />
+        {t('cta.book')}
+      </button>
+      <div class="flex items-center justify-between">
+        <div class="flex gap-1 rounded-full bg-white p-1 text-sm font-bold" role="group" aria-label={t('nav.language')}>
+          {
+            locales.map(l => (
+              <a
+                href={switchLocalePath(Astro.url.pathname, l)}
+                hreflang={l}
+                aria-current={l === locale ? 'true' : undefined}
+                class="rounded-full px-3 py-1.5 uppercase aria-[current=true]:bg-brand-green aria-[current=true]:text-white"
+              >
+                {l}
+              </a>
+            ))
+          }
+        </div>
+        <div class="flex gap-2 text-ink-soft">
+          <a href={site.social.instagram} target="_blank" rel="noopener" aria-label="Instagram" class="grid size-10 place-items-center rounded-full bg-white"><Icon name="instagram" /></a>
+          <a href={site.social.facebook} target="_blank" rel="noopener" aria-label="Facebook" class="grid size-10 place-items-center rounded-full bg-white"><Icon name="facebook" /></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  #site-header {
+    color: var(--color-ink);
+    background: rgb(247 243 234 / 0.82);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    box-shadow: 0 1px 0 rgb(29 42 34 / 0.06);
+  }
+  #site-header[data-overlay]:not([data-scrolled]) {
+    color: #fff;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+  .logo-dark {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .logo-light {
+    transition: opacity 0.3s;
+  }
+  #site-header[data-overlay]:not([data-scrolled]) .logo-dark {
+    opacity: 1;
+  }
+  #site-header[data-overlay]:not([data-scrolled]) .logo-light {
+    opacity: 0;
+  }
+  .nav-link:hover,
+  .nav-link[aria-current='page'] {
+    background: rgb(29 42 34 / 0.07);
+  }
+  #site-header[data-overlay]:not([data-scrolled]) .nav-link:hover,
+  #site-header[data-overlay]:not([data-scrolled]) .nav-link[aria-current='page'] {
+    background: rgb(255 255 255 / 0.16);
+  }
+  .lang {
+    background: rgb(29 42 34 / 0.06);
+  }
+  #site-header[data-overlay]:not([data-scrolled]) .lang {
+    background: rgb(255 255 255 / 0.14);
+  }
+  .lang a[aria-current='true'] {
+    background: var(--color-brand-green);
+    color: #fff;
+  }
+  .menu-btn {
+    background: rgb(29 42 34 / 0.06);
+  }
+  #site-header[data-overlay]:not([data-scrolled]) .menu-btn {
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  #mobile-nav[open] {
+    animation: slide-in 0.35s var(--ease-out-soft);
+  }
+  @keyframes slide-in {
+    from {
+      transform: translateX(100%);
+    }
+  }
+</style>

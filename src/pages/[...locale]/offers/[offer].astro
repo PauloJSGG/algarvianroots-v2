@@ -1,0 +1,133 @@
+---
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import Icon from '~/components/Icon.astro';
+import Gallery from '~/components/Gallery.astro';
+import Reviews from '~/components/Reviews.astro';
+import CategoryGrid from '~/components/CategoryGrid.astro';
+import { cms, getCategoriesWithCourses } from '~/lib/cms';
+import { getLocaleStaticPaths, type Locale } from '~/i18n/config';
+import { useTranslations } from '~/i18n/ui';
+import { md } from '~/lib/markdown';
+import { accentStyle } from '~/lib/theme';
+import { site, whatsappUrl } from '~/lib/site';
+
+export async function getStaticPaths() {
+  const offers = await cms.getCustomOffers();
+  return getLocaleStaticPaths().flatMap(({ params, props }) =>
+    offers.map(offer => ({ params: { locale: params.locale, offer: offer.slug }, props }))
+  );
+}
+
+const { locale } = Astro.props as { locale: Locale };
+const { offer: slug } = Astro.params as { offer: string };
+const t = useTranslations(locale);
+
+const offer = await cms.getCustomOffer(slug, locale);
+if (!offer) throw new Error(`Custom offer "${slug}" not found`);
+
+const [reviews, categories] = await Promise.all([
+  cms.getReviewsByOffer(offer.custom_id, locale),
+  getCategoriesWithCourses(locale),
+]);
+
+const category = categories.find(c => c.id === offer.categoryId);
+const title = offer.title || offer.name;
+const whatsappMessage = t('whatsapp.messageAbout', { title });
+const whatsappHref = whatsappUrl(whatsappMessage);
+const otherCategories = categories.filter(c => c.offerSlug !== slug).slice(0, 6);
+const heroImage = offer.images[0] || category?.image;
+---
+
+<Base
+  locale={locale}
+  title={`${title} — ${site.name}`}
+  description={offer.description || offer.mainDescription}
+  image={heroImage}
+  overlayHeader
+  accent={accentStyle(offer.color)}
+  whatsappMessage={whatsappMessage}
+>
+  <Hero
+    locale={locale}
+    title={title}
+    eyebrow={offer.name !== title ? offer.name : undefined}
+    subtitle={offer.description}
+    image={heroImage}
+    video={offer.video}
+    transitionName={`offer-${slug}`}
+    scrollTarget="overview"
+  >
+    <Fragment slot="actions">
+      <a href={whatsappHref} target="_blank" rel="noopener" class="btn btn-sun">
+        <Icon name="whatsapp" />
+        {t('offer.contact')}
+      </a>
+      <a href={`mailto:${site.email}?subject=${encodeURIComponent(title)}`} class="btn btn-ghost">
+        <Icon name="mail" />
+        {site.email}
+      </a>
+    </Fragment>
+  </Hero>
+
+  <section id="overview" class="section">
+    <div class="container-site grid gap-12 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-20">
+      <div data-reveal>
+        <p class="eyebrow">{offer.name}</p>
+        <h2 class="heading-lg mt-3">{title}</h2>
+        <div class="prose-ar mt-6 text-lg" set:html={md(offer.mainDescription)} />
+      </div>
+      {
+        offer.features.length > 0 && (
+          <div class="rounded-[1.75rem] bg-[var(--accent-soft)] p-6 sm:p-8" data-reveal style="--reveal-delay:120ms">
+            <h3 class="heading-md">{offer.sectionTitle}</h3>
+            <ul class="mt-6 space-y-3">
+              {offer.features.map(feature => (
+                <li class="flex items-start gap-3 rounded-2xl bg-white p-4 shadow-sm">
+                  <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
+                    <Icon name="check" class="size-4" />
+                  </span>
+                  <span class="pt-1 font-semibold text-ink">{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {
+    offer.images.length > 0 && (
+      <section class="pb-[clamp(4rem,9vw,7.5rem)]">
+        <Gallery id={`gallery-${slug}`} locale={locale} eyebrow={t('offer.gallery')} title={title} images={offer.images.map(src => ({ src, alt: title }))} />
+      </section>
+    )
+  }
+
+  <Reviews reviews={reviews} locale={locale} />
+
+  <section class="container-site">
+    <div class="flex flex-col items-start gap-6 rounded-[2rem] bg-[var(--accent)] p-8 text-[var(--on-accent)] md:flex-row md:items-center md:p-12" data-reveal>
+      <div class="flex-1">
+        <h2 class="heading-md">{t('offer.ctaTitle')}</h2>
+        <p class="mt-2 opacity-85">{t('offer.ctaText')}</p>
+      </div>
+      <a href={whatsappHref} target="_blank" rel="noopener" class="btn bg-white text-ink hover:bg-sand">
+        <Icon name="whatsapp" />
+        {t('cta.whatsapp')}
+      </a>
+    </div>
+  </section>
+
+  {
+    otherCategories.length > 0 && (
+      <section class="section">
+        <div class="container-site">
+          <h2 class="heading-lg mb-10" data-reveal>{t('course.more')}</h2>
+          <CategoryGrid categories={otherCategories} locale={locale} />
+        </div>
+      </section>
+    )
+  }
+</Base>

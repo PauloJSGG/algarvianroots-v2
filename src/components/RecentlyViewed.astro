@@ -1,0 +1,27 @@
+---
+import Icon from './Icon.astro';
+import type { Locale } from '~/i18n/config';
+import { useTranslations } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  /** Course id to leave out (the one being viewed). */
+  exclude?: string;
+}
+
+const { locale, exclude } = Astro.props;
+const t = useTranslations(locale);
+// Filled client-side from localStorage (see scripts/app.ts); stays hidden when empty.
+---
+
+<section data-recent data-exclude={exclude} hidden class="container-site pt-12">
+  <h2 class="text-sm font-bold tracking-[0.16em] text-ink-soft uppercase" style="font-family: var(--font-sans)">{t('courses.recent')}</h2>
+  <div data-recent-list class="mt-4 flex gap-3 overflow-x-auto pb-2"></div>
+  <template>
+    <a class="group flex w-64 shrink-0 items-center gap-3 rounded-2xl bg-white p-2 pr-4 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5">
+      <img alt="" class="size-14 rounded-xl object-cover" loading="lazy" width="56" height="56" />
+      <span data-title class="line-clamp-2 flex-1 text-sm font-semibold text-ink"></span>
+      <Icon name="arrow" class="size-4 text-brand-green transition group-hover:translate-x-0.5" />
+    </a>
+  </template>
+</section>

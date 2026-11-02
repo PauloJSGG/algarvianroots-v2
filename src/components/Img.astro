@@ -1,0 +1,53 @@
+---
+// CMS image. Firebase Storage URLs go through astro:assets (resized, AVIF/WebP,
+// srcset); anything else (local /public files, demo fixtures) renders as-is.
+import { Image } from 'astro:assets';
+
+interface Props {
+  src: string;
+  alt: string;
+  /** Intrinsic box the image is cropped to (cover). */
+  width: number;
+  height: number;
+  sizes?: string;
+  class?: string;
+  priority?: boolean;
+  fit?: 'cover' | 'contain';
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { src, alt, width, height, sizes = '100vw', class: className, priority = false, fit = 'cover', ...rest } = Astro.props;
+const optimise = src.startsWith('https://firebasestorage.googleapis.com/');
+const widths = [0.25, 0.5, 0.75, 1, 1.5]
+  .map(f => Math.round(width * f))
+  .filter(w => w >= 240 && w <= 2400);
+---
+
+{
+  !src ? null : optimise ? (
+    <Image
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      widths={widths}
+      sizes={sizes}
+      fit={fit}
+      class={className}
+      priority={priority}
+      {...rest}
+    />
+  ) : (
+    <img
+      src={src}
+      alt={alt}
+      width={width}
+      height={height}
+      class={className}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      fetchpriority={priority ? 'high' : undefined}
+      {...rest}
+    />
+  )
+}

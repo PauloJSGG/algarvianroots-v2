@@ -1,0 +1,43 @@
+---
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import type { BlogPost } from '~/lib/cms';
+import { intlLocale, type Locale } from '~/i18n/config';
+import { localePath } from '~/i18n/paths';
+import { useTranslations, type UiKey } from '~/i18n/ui';
+import { plain } from '~/lib/markdown';
+
+interface Props {
+  post: BlogPost;
+  locale: Locale;
+  featured?: boolean;
+  style?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { post, locale, featured = false, ...rest } = Astro.props;
+const t = useTranslations(locale);
+const href = localePath(locale, `/blog/${post.id}`);
+const date = new Date(post.publishDate).toLocaleDateString(intlLocale[locale], { day: 'numeric', month: 'short', year: 'numeric' });
+const category = t(`blog.cat.${post.category}` as UiKey) || post.category;
+---
+
+<a
+  href={href}
+  class:list={['group card img-zoom flex overflow-hidden transition duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]', featured ? 'flex-col lg:col-span-2 lg:flex-row' : 'flex-col']}
+  {...rest}
+>
+  <div class:list={['relative overflow-hidden bg-sand-deep', featured ? 'aspect-[16/10] lg:aspect-auto lg:w-3/5' : 'aspect-[16/10]']} transition:name={`post-${post.id}`}>
+    <Img src={post.featuredImage} alt="" width={featured ? 1200 : 720} height={featured ? 800 : 450} sizes={featured ? '(min-width: 1024px) 50vw, 90vw' : '(min-width: 1024px) 30vw, 90vw'} class="size-full object-cover" />
+    <span class="absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold tracking-wide text-brand-green uppercase">{category}</span>
+  </div>
+  <div class:list={['flex flex-1 flex-col p-6', featured && 'lg:justify-center lg:p-10']}>
+    <time datetime={post.publishDate} class="text-sm text-ink-soft">{date}</time>
+    <h3 class:list={['font-display mt-2 leading-tight text-ink', featured ? 'text-3xl lg:text-4xl' : 'text-2xl']}>{post.title}</h3>
+    {post.excerpt && <p class="mt-3 line-clamp-3 text-ink-soft">{plain(post.excerpt, 220)}</p>}
+    <span class="mt-auto inline-flex items-center gap-2 pt-5 font-semibold text-brand-green">
+      {t('cta.readStory')}
+      <Icon name="arrow" class="size-4 transition group-hover:translate-x-1" />
+    </span>
+  </div>
+</a>

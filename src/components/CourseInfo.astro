@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import type { CourseInfoItem } from '~/lib/cms';
+import { groupInfo } from '~/lib/courseInfo';
+
+interface Props {
+  info: CourseInfoItem[];
+}
+
+const groups = groupInfo(Astro.props.info);
+---
+
+{
+  groups.length > 0 && (
+    <ul class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+      {groups.map(group => (
+        <li class="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
+          <span class="grid size-11 place-items-center rounded-full bg-[var(--accent)] p-2.5 text-[var(--on-accent)]">
+            {group.icon ? (
+              <img src={group.icon} alt="" class="size-full object-contain brightness-0 invert" loading="lazy" />
+            ) : group.link ? (
+              <Icon name="link" />
+            ) : (
+              <Icon name="check" />
+            )}
+          </span>
+          {group.text && <p class="leading-snug font-bold text-ink">{group.text}</p>}
+          {group.small && <p class="text-sm leading-snug text-ink-soft">{group.small}</p>}
+          {group.link?.url && (
+            <a href={group.link.url} target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-sm font-semibold text-[var(--accent)] underline-offset-2 hover:underline">
+              {group.link.label || group.link.url}
+              <Icon name="external" class="size-3.5" />
+            </a>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

@@ -1,0 +1,142 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '~/styles/global.css';
+import Header from '~/components/Header.astro';
+import Footer from '~/components/Footer.astro';
+import BookingDialog from '~/components/BookingDialog.astro';
+import Lightbox from '~/components/Lightbox.astro';
+import WhatsAppFab from '~/components/WhatsAppFab.astro';
+import { htmlLang, locales, defaultLocale, type Locale } from '~/i18n/config';
+import { switchLocalePath } from '~/i18n/paths';
+import { useTranslations } from '~/i18n/ui';
+import { site } from '~/lib/site';
+import { plain } from '~/lib/markdown';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description?: string;
+  image?: string;
+  /** Page starts with a full-bleed hero: header floats transparent over it. */
+  overlayHeader?: boolean;
+  /** Inline style with accent variables (see lib/theme.ts). */
+  accent?: string;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Override the default floating WhatsApp prefill. */
+  whatsappMessage?: string;
+}
+
+const {
+  locale,
+  title,
+  description = '',
+  image,
+  overlayHeader = false,
+  accent,
+  type = 'website',
+  jsonLd,
+  whatsappMessage,
+} = Astro.props;
+
+const t = useTranslations(locale);
+const pathname = Astro.url.pathname;
+const canonical = new URL(pathname, Astro.site).href;
+const metaDescription = plain(description, 160);
+const ogImage = image ? new URL(image, Astro.site).href : new URL('/Logo_AlgarvianRoots-01.png', Astro.site).href;
+const alternates = locales.map(l => ({ lang: htmlLang[l], href: new URL(switchLocalePath(pathname, l), Astro.site).href }));
+
+const organization = {
+  '@context': 'https://schema.org',
+  '@type': 'TravelAgency',
+  name: site.name,
+  url: site.url,
+  logo: new URL('/Logo_AlgarvianRoots-01.png', site.url).href,
+  email: site.email,
+  telephone: site.phone,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    postalCode: site.address.postcode,
+    addressLocality: site.address.city,
+    addressCountry: 'PT',
+  },
+  sameAs: [site.social.facebook, site.social.instagram],
+};
+const structuredData = [organization, ...(jsonLd ? [jsonLd].flat() : [])];
+---
+
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#197246" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="preload" href="/Salvatore-Regular.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <title>{title}</title>
+    {metaDescription && <meta name="description" content={metaDescription} />}
+    <link rel="canonical" href={canonical} />
+    {alternates.map(a => <link rel="alternate" hreflang={a.lang} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(switchLocalePath(pathname, defaultLocale), Astro.site).href} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    {metaDescription && <meta property="og:description" content={metaDescription} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={htmlLang[locale].replace('-', '_')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    {metaDescription && <meta name="twitter:description" content={metaDescription} />}
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+
+    <slot name="head" />
+
+    <ClientRouter fallback="swap" />
+
+    {
+      import.meta.env.PROD && (
+        <>
+          <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${site.gaId}`} />
+          <script
+            is:inline
+            define:vars={{ gaId: site.gaId }}
+            data-astro-rerun
+          >
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = window.gtag || function () { dataLayer.push(arguments); };
+            gtag('js', new Date());
+            gtag('config', gaId, { page_path: location.pathname });
+          </script>
+        </>
+      )
+    }
+  </head>
+  <body style={accent}>
+    <a
+      href="#main"
+      class="sr-only z-[100] rounded-full bg-white px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >{t('nav.skip')}</a
+    >
+    <Header locale={locale} overlay={overlayHeader} />
+    <main id="main" class:list={[!overlayHeader && 'pt-[var(--header-h)]']}>
+      <slot />
+    </main>
+    <Footer locale={locale} />
+
+    <BookingDialog locale={locale} />
+    <Lightbox locale={locale} />
+    <WhatsAppFab locale={locale} message={whatsappMessage} />
+    <slot name="after" />
+
+    <script>
+      import '~/scripts/app.ts';
+    </script>
+  </body>
+</html>

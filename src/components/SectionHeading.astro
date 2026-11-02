@@ -1,0 +1,23 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  text?: string;
+  align?: 'left' | 'center';
+  /** Heading level; the visual size stays the same. */
+  as?: 'h1' | 'h2';
+  class?: string;
+}
+
+const { eyebrow, title, text, align = 'left', as: Tag = 'h2', class: className } = Astro.props;
+const center = align === 'center';
+---
+
+<div class:list={['flex flex-wrap items-end gap-6', center && 'justify-center text-center', className]} data-reveal>
+  <div class:list={['max-w-2xl', center && 'mx-auto']}>
+    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+    <Tag class="heading-lg mt-3 text-ink">{title}</Tag>
+    {text && <p class="mt-4 text-lg text-ink-soft">{text}</p>}
+  </div>
+  {Astro.slots.has('default') && <div class:list={[!center && 'ml-auto']}><slot /></div>}
+</div>

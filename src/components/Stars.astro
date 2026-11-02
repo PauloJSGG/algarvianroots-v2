@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  rating: number;
+  label: string;
+  class?: string;
+}
+
+const { rating, label, class: className = 'size-4' } = Astro.props;
+---
+
+<span class="inline-flex gap-0.5" role="img" aria-label={label}>
+  {[1, 2, 3, 4, 5].map(n => <Icon name="star" class:list={[className, n <= Math.round(rating) ? 'text-brand-yellow' : 'text-line']} />)}
+</span>

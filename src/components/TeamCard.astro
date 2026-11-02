@@ -1,0 +1,40 @@
+---
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import type { TeamMember } from '~/lib/cms';
+import { md } from '~/lib/markdown';
+
+interface Props {
+  member: TeamMember;
+  index: number;
+}
+
+const { member, index } = Astro.props;
+const tints = ['bg-brand-green', 'bg-brand-yellow', 'bg-brand-blue', 'bg-brand-brown'];
+---
+
+<article class="group" data-reveal style={`--reveal-delay:${(index % 3) * 90}ms`}>
+  <div class="relative">
+    <div class:list={['absolute inset-0 translate-x-3 translate-y-3 rounded-[2rem] opacity-90 transition duration-500 group-hover:translate-x-4 group-hover:translate-y-4', tints[index % tints.length]]} aria-hidden="true"></div>
+    <div class="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-sand-deep">
+      <Img src={member.image} alt={member.name} width={640} height={800} sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw" class="size-full object-cover transition duration-700 group-hover:scale-105" />
+    </div>
+  </div>
+  <div class="mt-7 pr-3">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h3 class="font-display text-3xl text-ink">{member.name}</h3>
+        {member.role && <p class="mt-1 font-semibold text-brand-green">{member.role}</p>}
+      </div>
+      {
+        member.linkedin && (
+          <a href={member.linkedin} target="_blank" rel="noopener" aria-label={`${member.name} LinkedIn`} class="grid size-10 shrink-0 place-items-center rounded-full bg-white text-brand-blue shadow-sm transition hover:bg-brand-blue hover:text-white">
+            <Icon name="linkedin" class="size-4" />
+          </a>
+        )
+      }
+    </div>
+    {member.bio && <div class="prose-ar mt-3 text-base" set:html={md(member.bio)} />}
+    {member.description && <div class="prose-ar mt-3 text-base" set:html={md(member.description)} />}
+  </div>
+</article>

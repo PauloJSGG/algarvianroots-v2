@@ -1,0 +1,23 @@
+---
+// The AlgarvianRoots pebble mosaic, used as a section edge.
+import { Image } from 'astro:assets';
+import pebbles from '~/assets/pebbles.png';
+
+interface Props {
+  /** Flip so the stones hang down from the section above. */
+  flip?: boolean;
+  class?: string;
+}
+
+const { flip = false, class: className = '' } = Astro.props;
+---
+
+<div class:list={['pointer-events-none relative select-none', className]} aria-hidden="true">
+  <Image
+    src={pebbles}
+    alt=""
+    widths={[640, 1280, 1920, 2560]}
+    sizes="100vw"
+    class:list={['block h-auto w-full', flip && 'rotate-180']}
+  />
+</div>

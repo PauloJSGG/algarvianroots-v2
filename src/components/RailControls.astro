@@ -1,0 +1,21 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  rail: string;
+  prevLabel: string;
+  nextLabel: string;
+  class?: string;
+}
+
+const { rail, prevLabel, nextLabel, class: className } = Astro.props;
+---
+
+<div class:list={['flex gap-2', className]}>
+  <button type="button" class="rail-btn" data-rail={rail} data-dir="-1" aria-label={prevLabel} aria-controls={rail} disabled>
+    <Icon name="chevron-left" />
+  </button>
+  <button type="button" class="rail-btn" data-rail={rail} data-dir="1" aria-label={nextLabel} aria-controls={rail}>
+    <Icon name="chevron-right" />
+  </button>
+</div>

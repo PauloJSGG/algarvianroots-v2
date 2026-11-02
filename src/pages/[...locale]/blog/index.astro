@@ -1,0 +1,56 @@
+---
+import Base from '~/layouts/Base.astro';
+import BlogCard from '~/components/BlogCard.astro';
+import { cms } from '~/lib/cms';
+import { getLocaleStaticPaths, type Locale } from '~/i18n/config';
+import { useTranslations, type UiKey } from '~/i18n/ui';
+import { site } from '~/lib/site';
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const { locale } = Astro.props as { locale: Locale };
+const t = useTranslations(locale);
+
+const posts = (await cms.getBlogPosts(locale)).filter(p => p.title);
+const categories = [...new Set(posts.map(p => p.category))];
+const [featured, ...rest] = posts;
+---
+
+<Base locale={locale} title={`${t('blog.title')} — ${site.name}`} description={t('blog.metaDescription')} image={featured?.featuredImage}>
+  <section class="container-site pt-12 pb-8 md:pt-20">
+    <div class="max-w-3xl" data-reveal>
+      <p class="eyebrow">{t('nav.blog')}</p>
+      <h1 class="heading-xl mt-4">{t('blog.title')}</h1>
+      <p class="mt-5 text-lg text-ink-soft md:text-xl">{t('blog.subtitle')}</p>
+    </div>
+  </section>
+
+  <section class="container-site pb-16">
+    {
+      posts.length === 0 ? (
+        <p class="card p-10 text-center text-ink-soft">{t('blog.empty')}</p>
+      ) : (
+        <>
+          {categories.length > 1 && (
+            <div class="mb-8 flex flex-wrap gap-2" data-filter-group="posts" role="group">
+              <button type="button" class="chip" data-filter="all" aria-pressed="true">{t('blog.cat.all')}</button>
+              {categories.map(c => (
+                <button type="button" class="chip" data-filter={c} aria-pressed="false">
+                  {t(`blog.cat.${c}` as UiKey) || c}
+                </button>
+              ))}
+            </div>
+          )}
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {featured && <BlogCard post={featured} locale={locale} featured data-filter-item="posts" data-tags={featured.category} />}
+            {rest.map((post, i) => (
+              <BlogCard post={post} locale={locale} data-filter-item="posts" data-tags={post.category} data-reveal style={`--reveal-delay:${(i % 3) * 80}ms`} />
+            ))}
+          </div>
+        </>
+      )
+    }
+  </section>
+</Base>

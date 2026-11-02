@@ -1,0 +1,61 @@
+---
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import RailControls from './RailControls.astro';
+import type { Locale } from '~/i18n/config';
+import { useTranslations } from '~/i18n/ui';
+
+interface Props {
+  id: string;
+  locale: Locale;
+  images: { src: string; alt?: string; caption?: string }[];
+  /** Portrait cards (landing photos) or landscape (course galleries). */
+  shape?: 'portrait' | 'landscape';
+  title?: string;
+  eyebrow?: string;
+  text?: string;
+}
+
+const { id, locale, images, shape = 'landscape', title, eyebrow, text } = Astro.props;
+const t = useTranslations(locale);
+const dims = shape === 'portrait' ? { w: 640, h: 800, cls: 'w-[72vw] sm:w-[22rem] aspect-[4/5]' } : { w: 960, h: 640, cls: 'w-[84vw] sm:w-[34rem] aspect-[3/2]' };
+// Full-size source for the lightbox: Firebase URLs are served as-is at original size.
+---
+
+{
+  images.length > 0 && (
+    <div data-gallery>
+      <div class="container-site mb-8 flex flex-wrap items-end gap-6">
+        {(title || eyebrow) && (
+          <div class="max-w-2xl" data-reveal>
+            {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+            {title && <h2 class="heading-lg mt-3">{title}</h2>}
+            {text && <p class="mt-4 text-lg text-ink-soft">{text}</p>}
+          </div>
+        )}
+        {images.length > 1 && <RailControls rail={`${id}-rail`} prevLabel={t('gallery.prev')} nextLabel={t('gallery.next')} class="ml-auto" />}
+      </div>
+      <div id={`${id}-rail`} class="rail pb-4">
+        {images.map((image, i) => (
+          <button
+            type="button"
+            class:list={['group img-zoom relative shrink-0 cursor-zoom-in overflow-hidden rounded-[1.5rem] bg-sand-deep', dims.cls]}
+            data-lightbox={image.src}
+            data-alt={image.alt ?? image.caption ?? ''}
+            aria-label={t('gallery.open', { n: i + 1 })}
+          >
+            <Img src={image.src} alt={image.alt ?? ''} width={dims.w} height={dims.h} sizes={shape === 'portrait' ? '(min-width: 640px) 352px, 72vw' : '(min-width: 640px) 544px, 84vw'} class="size-full object-cover" />
+            {image.caption && (
+              <span class="scrim-b absolute inset-0 flex items-end p-5 text-left">
+                <span class="font-display text-2xl text-white">{image.caption}</span>
+              </span>
+            )}
+            <span class="absolute top-4 right-4 grid size-10 place-items-center rounded-full bg-white/85 text-ink opacity-0 transition group-hover:opacity-100">
+              <Icon name="expand" class="size-4" />
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}

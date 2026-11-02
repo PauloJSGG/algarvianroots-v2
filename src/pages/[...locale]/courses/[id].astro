@@ -1,0 +1,266 @@
+---
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import Icon from '~/components/Icon.astro';
+import Gallery from '~/components/Gallery.astro';
+import CourseInfo from '~/components/CourseInfo.astro';
+import Itinerary from '~/components/Itinerary.astro';
+import Reviews from '~/components/Reviews.astro';
+import CourseCard from '~/components/CourseCard.astro';
+import StickyBookBar from '~/components/StickyBookBar.astro';
+import RecentlyViewed from '~/components/RecentlyViewed.astro';
+import Pebbles from '~/components/Pebbles.astro';
+import { cms, getListedCourses, reviewsOrAll } from '~/lib/cms';
+import { getLocaleStaticPaths, intlLocale, locales, type Locale } from '~/i18n/config';
+import { localePath } from '~/i18n/paths';
+import { useTranslations } from '~/i18n/ui';
+import { md, plain } from '~/lib/markdown';
+import { accentStyle } from '~/lib/theme';
+import { site, whatsappUrl } from '~/lib/site';
+
+export async function getStaticPaths() {
+  // Every active course gets a page (hidden ones too: they're only left out of listings).
+  const courses = await cms.getCourses(locales[0]);
+  return getLocaleStaticPaths().flatMap(({ params, props }) =>
+    courses.map(course => ({ params: { locale: params.locale, id: course.custom_id }, props }))
+  );
+}
+
+const { locale } = Astro.props as { locale: Locale };
+const { id } = Astro.params as { id: string };
+const t = useTranslations(locale);
+
+const course = await cms.getCourse(id, locale);
+if (!course) throw new Error(`Course "${id}" not found`);
+
+const [categories, listed, reviews] = await Promise.all([
+  cms.getCategories(locale),
+  getListedCourses(locale),
+  reviewsOrAll(cms.getReviewsByCourse(id, locale), locale),
+]);
+
+const category = categories.find(c => c.id === course.categoryId);
+const others = listed.filter(c => c.custom_id !== id);
+const related = [...others.filter(c => c.categoryId === course.categoryId), ...others.filter(c => c.categoryId !== course.categoryId)].slice(0, 3);
+
+// Same rule as v1: Pluralo when enabled and configured; WhatsApp when asked for or as the fallback.
+const showPluralo = Boolean(course.show_pluralo && course.pluralo_id);
+const showWhatsApp = course.show_whatsapp || !showPluralo;
+const whatsappHref = whatsappUrl(t('whatsapp.messageAbout', { title: course.title }));
+const price = course.price
+  ? new Intl.NumberFormat(intlLocale[locale], { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(course.price)
+  : null;
+
+const description = course.meta_description || course.main_description.text || course.main_description.label || '';
+const href = localePath(locale, `/courses/${id}`);
+const gallery = course.images.length ? course.images : course.image ? [course.image] : [];
+const rating = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  name: course.title,
+  description: plain(description, 300),
+  image: gallery.slice(0, 3),
+  url: new URL(href, Astro.site).href,
+  touristType: category?.name,
+  provider: { '@type': 'TravelAgency', name: site.name, url: site.url },
+  ...(course.price ? { offers: { '@type': 'Offer', price: course.price, priceCurrency: 'EUR', url: new URL(href, Astro.site).href } } : {}),
+};
+---
+
+<Base
+  locale={locale}
+  title={`${course.title} — ${site.name}`}
+  description={description}
+  image={gallery[0]}
+  overlayHeader
+  accent={accentStyle(course.color)}
+  jsonLd={jsonLd}
+  whatsappMessage={t('whatsapp.messageAbout', { title: course.title })}
+>
+  <Fragment slot="head">
+    {course.meta_tags.length > 0 && <meta name="keywords" content={course.meta_tags.join(', ')} />}
+  </Fragment>
+
+  <Hero
+    locale={locale}
+    title={course.title}
+    eyebrow={category?.name}
+    subtitle={course.main_description.label !== course.title ? course.main_description.label : undefined}
+    image={course.image || gallery[0]}
+    video={course.video}
+    transitionName={`course-${id}`}
+    scrollTarget="overview"
+  >
+    <Fragment slot="actions">
+      {
+        showPluralo && (
+          <button type="button" data-book={course.pluralo_id} class="btn btn-sun">
+            <Icon name="calendar" />
+            {t('cta.book')}
+          </button>
+        )
+      }
+      {
+        showWhatsApp && (
+          <a href={whatsappHref} target="_blank" rel="noopener" class:list={['btn', showPluralo ? 'btn-ghost' : 'btn-sun']}>
+            <Icon name="whatsapp" />
+            {t('cta.whatsapp')}
+          </a>
+        )
+      }
+    </Fragment>
+    <div class="hero-in mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/90" style="--d:320ms">
+      {price && <span>{t('course.from')} <span class="text-lg text-brand-yellow">{price}</span> {t('course.perPerson')}</span>}
+      {rating > 0 && <span class="inline-flex items-center gap-1.5"><Icon name="star" class="size-4 text-brand-yellow" />{rating.toFixed(1)} · {(reviews.length === 1 ? t('reviews.countOne') : t('reviews.count', { n: reviews.length }))}</span>}
+    </div>
+  </Hero>
+
+  <div
+    hidden
+    data-recent-item={JSON.stringify({ id, title: course.title, image: gallery[0] ?? '', href })}
+  >
+  </div>
+
+  <section id="overview" class="section">
+    <div class="container-site grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-16">
+      <div class="min-w-0 space-y-14">
+        <div data-reveal>
+          <p class="eyebrow">{t('course.details')}</p>
+          <h2 class="heading-lg mt-3">{course.title}</h2>
+          {course.main_description.text && <div class="prose-ar mt-6 text-lg" set:html={md(course.main_description.text)} />}
+        </div>
+
+        {
+          course.info.length > 0 && (
+            <div data-reveal>
+              <h3 class="heading-md mb-5">{t('course.highlights')}</h3>
+              <CourseInfo info={course.info} />
+            </div>
+          )
+        }
+
+        {
+          course.collapsed_section.length > 0 && (
+            <div class="divide-y divide-line overflow-hidden rounded-[1.5rem] border border-line bg-white" data-reveal>
+              {course.collapsed_section.map(row => (
+                <details class="group">
+                  <summary class="flex cursor-pointer list-none items-center gap-4 px-6 py-5 text-lg font-semibold text-ink transition hover:bg-sand/60 [&::-webkit-details-marker]:hidden">
+                    <span class="flex-1">{row.title}</span>
+                    <span class="grid size-8 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] transition group-open:rotate-45">
+                      <Icon name="plus" class="size-4" />
+                    </span>
+                  </summary>
+                  <div class="prose-ar px-6 pb-6 text-base" set:html={md(row.text)} />
+                </details>
+              ))}
+            </div>
+          )
+        }
+
+        {
+          (course.map_image || course.map_view.length > 0 || course.full_itinerary.length > 0) && (
+            <div data-reveal>
+              <h3 class="heading-md mb-5">{t('course.itinerary')}</h3>
+              <Itinerary
+                id={`itinerary-${id}`}
+                locale={locale}
+                color={course.color}
+                mapImage={course.map_image}
+                mapView={course.map_view}
+                fullItinerary={course.full_itinerary}
+              />
+            </div>
+          )
+        }
+      </div>
+
+      <aside class="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
+        <div class="card overflow-hidden" data-reveal>
+          <div class="bg-[var(--accent)] px-6 py-5 text-[var(--on-accent)]">
+            {price ? (
+              <p class="text-sm opacity-85">{t('course.from')} <span class="font-display block text-4xl leading-tight opacity-100">{price}</span><span class="opacity-85">{t('course.perPerson')}</span></p>
+            ) : (
+              <p class="font-display text-3xl">{t('course.bookTitle')}</p>
+            )}
+          </div>
+          <div class="space-y-4 p-6">
+            {
+              showPluralo && (
+                <>
+                  <p class="text-ink-soft">{t('course.bookText')}</p>
+                  <button type="button" data-book={course.pluralo_id} class="btn btn-primary w-full">
+                    <Icon name="calendar" />
+                    {t('cta.book')}
+                  </button>
+                </>
+              )
+            }
+            {
+              showWhatsApp && (
+                <>
+                  {!showPluralo && <p class="text-ink-soft">{t('course.askText')}</p>}
+                  <a href={whatsappHref} target="_blank" rel="noopener" class:list={['btn w-full', showPluralo ? 'btn-outline' : 'btn-whatsapp']}>
+                    <Icon name="whatsapp" />
+                    {t('cta.whatsapp')}
+                  </a>
+                </>
+              )
+            }
+            <ul class="space-y-2 border-t border-line pt-4 text-sm text-ink-soft">
+              <li class="flex items-center gap-2"><Icon name="users" class="size-4 text-[var(--accent)]" />{t('stats.groups')}</li>
+              <li class="flex items-center gap-2"><Icon name="compass" class="size-4 text-[var(--accent)]" />{t('stats.local')}</li>
+              <li class="flex items-center gap-2"><Icon name="badge" class="size-4 text-[var(--accent)]" />{t('stats.licensed')} · {site.licence}</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {
+    gallery.length > 1 && (
+      <section class="pb-[clamp(4rem,9vw,7.5rem)]">
+        <Gallery id={`gallery-${id}`} locale={locale} eyebrow={t('course.gallery')} title={course.title} images={gallery.map(src => ({ src, alt: course.title }))} />
+      </section>
+    )
+  }
+
+  <div class="bg-[var(--accent-soft)]">
+    <Pebbles flip class="opacity-90" />
+    <Reviews reviews={reviews} locale={locale} title={t('course.reviewsTitle')} />
+  </div>
+
+  {
+    related.length > 0 && (
+      <section class="section">
+        <div class="container-site">
+          <div class="mb-10 flex flex-wrap items-end gap-6" data-reveal>
+            <h2 class="heading-lg">{t('course.more')}</h2>
+            <a href={localePath(locale, '/courses')} class="btn btn-outline ml-auto">
+              {t('cta.exploreAll')}
+              <Icon name="arrow" class="arrow" />
+            </a>
+          </div>
+          <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((c, i) => (
+              <CourseCard course={c} locale={locale} data-reveal style={`--reveal-delay:${i * 90}ms`} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <RecentlyViewed locale={locale} exclude={id} />
+
+  <StickyBookBar
+    slot="after"
+    locale={locale}
+    title={course.title}
+    guid={showPluralo ? course.pluralo_id : undefined}
+    price={price}
+    whatsappHref={whatsappHref}
+  />
+</Base>

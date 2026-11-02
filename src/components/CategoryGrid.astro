@@ -1,0 +1,118 @@
+---
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import CourseCard from './CourseCard.astro';
+import type { CategoryWithCourses } from '~/lib/cms';
+import type { Locale } from '~/i18n/config';
+import { localePath } from '~/i18n/paths';
+import { useTranslations } from '~/i18n/ui';
+
+interface Props {
+  categories: CategoryWithCourses[];
+  locale: Locale;
+}
+
+const { categories, locale } = Astro.props;
+const t = useTranslations(locale);
+
+// A category links to its offer page, straight to its only course, or opens a picker.
+// Only offer tiles carry a transition name: course cards own the `course-*` names.
+const target = (c: CategoryWithCourses) =>
+  c.offerSlug
+    ? { href: localePath(locale, `/offers/${c.offerSlug}`), name: `offer-${c.offerSlug}` }
+    : c.courses.length === 1
+      ? { href: localePath(locale, `/courses/${c.courses[0].custom_id}`), name: undefined }
+      : null;
+const count = (c: CategoryWithCourses) =>
+  c.courses.length > 1 ? t('courses.count', { n: c.courses.length }) : c.courses.length === 1 ? t('courses.countOne') : '';
+---
+
+<div class="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+  {
+    categories.map((category, i) => {
+      const link = target(category);
+      const Tag = link ? 'a' : 'button';
+      return (
+        <Tag
+          href={link?.href}
+          type={link ? undefined : 'button'}
+          data-dialog-open={link ? undefined : `category-${category.id}`}
+          class="group img-zoom relative isolate aspect-[3/4] cursor-pointer overflow-hidden rounded-[1.5rem] bg-sand-deep text-left text-white shadow-[var(--shadow-card)] transition duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)] sm:aspect-[4/5] sm:rounded-[1.75rem]"
+          data-reveal
+          style={`--reveal-delay:${(i % 3) * 80}ms`}
+        >
+          {category.cover ? (
+            <>
+              <div class="absolute inset-0 -z-10" transition:name={link?.name}>
+                <Img src={category.cover} alt="" width={720} height={900} sizes="(min-width: 1024px) 30vw, 48vw" class="size-full object-cover" />
+              </div>
+              <div class="scrim-b absolute inset-0 -z-10" />
+            </>
+          ) : (
+            <div class="absolute inset-0 -z-10 bg-sand-deep" transition:name={link?.name} />
+          )}
+          <div class="flex h-full flex-col p-4 sm:p-6">
+            {/* The category's pebble from the CMS: a small emblem over a photo, the hero of the tile otherwise. */}
+            <Img
+              src={category.image}
+              alt=""
+              width={category.cover ? 120 : 480}
+              height={category.cover ? 104 : 420}
+              fit="contain"
+              sizes={category.cover ? '64px' : '(min-width: 1024px) 20vw, 36vw'}
+              class:list={[
+                'pebble drop-shadow-[0_6px_14px_rgb(0_0_0/0.25)] transition duration-500 group-hover:-rotate-6',
+                category.cover ? 'size-12 object-contain sm:size-16' : 'mx-auto my-auto w-3/4 object-contain group-hover:scale-105',
+              ]}
+            />
+            <div class:list={['mt-auto', !category.cover && 'text-ink']}>
+              {count(category) && <p class:list={['text-xs font-semibold tracking-wide uppercase sm:text-sm', category.cover ? 'text-white/80' : 'text-ink-soft']}>{count(category)}</p>}
+              <h3 class="font-display mt-1 text-xl leading-tight sm:text-3xl">{category.name}</h3>
+              <span class:list={['mt-3 inline-flex items-center gap-2 text-sm font-semibold', category.cover ? 'text-brand-yellow' : 'text-brand-green']}>
+                {link ? t('cta.discover') : t('cta.seeOptions')}
+                <Icon name="arrow" class="size-4 transition group-hover:translate-x-1" />
+              </span>
+            </div>
+          </div>
+        </Tag>
+      );
+    })
+  }
+</div>
+
+{
+  categories
+    .filter(c => !target(c))
+    .map(category => (
+      <dialog
+        id={`category-${category.id}`}
+        class="cat-sheet m-auto mb-0 w-full max-w-none overflow-hidden rounded-t-[1.75rem] bg-white p-0 sm:mb-auto sm:w-[min(40rem,calc(100vw-2rem))] sm:rounded-[1.75rem]"
+        aria-labelledby={`category-${category.id}-title`}
+      >
+        <div class="relative h-36 overflow-hidden bg-brand-green sm:h-44">
+          {category.cover && <Img src={category.cover} alt="" width={1280} height={360} sizes="640px" class="size-full object-cover" />}
+          <div class="scrim-b absolute inset-0" />
+          <Img src={category.image} alt="" width={160} height={140} fit="contain" sizes="80px" class="absolute top-4 left-6 size-16 object-contain drop-shadow-lg" />
+          <h2 id={`category-${category.id}-title`} class="absolute bottom-4 left-6 text-3xl text-white">{category.name}</h2>
+          <button type="button" data-dialog-close class="absolute top-4 right-4 grid size-10 place-items-center rounded-full bg-white/90 text-ink" aria-label={t('nav.close')}>
+            <Icon name="close" />
+          </button>
+        </div>
+        <div class="max-h-[60dvh] space-y-1 overflow-y-auto p-3 sm:p-4">
+          {category.courses.map(course => <CourseCard course={course} locale={locale} variant="compact" />)}
+        </div>
+      </dialog>
+    ))
+}
+
+<style>
+  .cat-sheet[open] {
+    animation: sheet-up 0.4s var(--ease-out-soft);
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+</style>

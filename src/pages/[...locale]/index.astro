@@ -1,0 +1,163 @@
+---
+import { Image } from 'astro:assets';
+import Base from '~/layouts/Base.astro';
+import Hero from '~/components/Hero.astro';
+import Icon from '~/components/Icon.astro';
+import SectionHeading from '~/components/SectionHeading.astro';
+import CategoryGrid from '~/components/CategoryGrid.astro';
+import Gallery from '~/components/Gallery.astro';
+import Reviews from '~/components/Reviews.astro';
+import BlogCard from '~/components/BlogCard.astro';
+import TrustStrip from '~/components/TrustStrip.astro';
+import RecentlyViewed from '~/components/RecentlyViewed.astro';
+import rockGreen from '~/assets/rocks/rock-green-1.png';
+import rockYellow from '~/assets/rocks/rock-yellow-2.png';
+import rockBlue from '~/assets/rocks/rock-blue-1.png';
+import { assetText, cms, getCategoriesWithCourses } from '~/lib/cms';
+import { getLocaleStaticPaths, type Locale } from '~/i18n/config';
+import { localePath } from '~/i18n/paths';
+import { useTranslations } from '~/i18n/ui';
+
+export function getStaticPaths() {
+  return getLocaleStaticPaths();
+}
+
+const { locale } = Astro.props as { locale: Locale };
+const t = useTranslations(locale);
+
+const [headTitle, headDescription, heroTitle, offersTitle, aboutTitle, aboutText, findMore, categories, landing, reviews, posts, partners] =
+  await Promise.all([
+    assetText('head-title', locale),
+    assetText('head-description', locale),
+    assetText('landingpage-title', locale),
+    assetText('offers', locale),
+    assetText('about-us', locale, 0),
+    assetText('about-us', locale, 1),
+    assetText('find-more', locale),
+    getCategoriesWithCourses(locale),
+    cms.getLandingImages(locale),
+    cms.getReviews(locale),
+    cms.getBlogPosts(locale),
+    cms.getPartners(),
+  ]);
+
+const latestPosts = posts.filter(p => p.title).slice(0, 3);
+const rating = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : undefined;
+const experienceCount = new Set(categories.flatMap(c => c.courses.map(course => course.id))).size;
+---
+
+<Base locale={locale} title={headTitle || 'AlgarvianRoots'} description={headDescription} image={landing[0]?.image} overlayHeader>
+  <Hero
+    locale={locale}
+    size="full"
+    title={heroTitle}
+    eyebrow={t('home.eyebrow')}
+    subtitle={headDescription}
+    video="/LandingPageVideo.mp4"
+    image={landing[0]?.image}
+    scrollTarget="experiences"
+  >
+    <Fragment slot="actions">
+      <a href="#experiences" class="btn btn-sun">
+        {t('cta.explore')}
+        <Icon name="arrow" class="arrow" />
+      </a>
+      <button type="button" data-book class="btn btn-ghost">
+        <Icon name="calendar" />
+        {t('cta.book')}
+      </button>
+    </Fragment>
+  </Hero>
+
+  <TrustStrip locale={locale} partners={partners} rating={rating} />
+
+  <RecentlyViewed locale={locale} />
+
+  <section id="experiences" class="section">
+    <div class="container-site">
+      <SectionHeading eyebrow={t('nav.experiences')} title={offersTitle || t('courses.chooseTitle')} text={t('courses.description')}>
+        <a href={localePath(locale, '/courses')} class="btn btn-outline">
+          {t('cta.exploreAll')}
+          {experienceCount > 0 && <span class="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-xs">{experienceCount}</span>}
+          <Icon name="arrow" class="arrow" />
+        </a>
+      </SectionHeading>
+      <div class="mt-12">
+        <CategoryGrid categories={categories} locale={locale} />
+      </div>
+    </div>
+  </section>
+
+  <section class="relative overflow-hidden bg-brand-green text-white">
+    <Image src={rockYellow} alt="" width={260} class="pointer-events-none absolute -top-16 -right-10 w-44 rotate-12 opacity-90 md:w-64" aria-hidden="true" />
+    <Image src={rockBlue} alt="" width={200} class="pointer-events-none absolute -bottom-14 left-[8%] w-32 -rotate-12 opacity-80 md:w-48" aria-hidden="true" />
+    <div class="container-site section relative grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
+      <div data-reveal>
+        <p class="eyebrow !text-brand-yellow">{t('nav.about')}</p>
+        <h2 class="heading-lg mt-3">{aboutTitle}</h2>
+      </div>
+      <div data-reveal style="--reveal-delay:120ms">
+        <p class="text-lg leading-relaxed text-white/85 md:text-xl">{aboutText}</p>
+        <a href={localePath(locale, '/about-us')} class="btn btn-sun mt-8">
+          {findMore || t('nav.about')}
+          <Icon name="arrow" class="arrow" />
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <Gallery
+      id="discover"
+      locale={locale}
+      shape="portrait"
+      eyebrow="Algarve"
+      title={t('home.discoverTitle')}
+      text={t('home.discoverText')}
+      images={landing.map(l => ({ src: l.image, alt: l.title, caption: l.title }))}
+    />
+  </section>
+
+  <div class="bg-sand-deep/60">
+    <Reviews reviews={reviews} locale={locale} />
+  </div>
+
+  {
+    latestPosts.length > 0 && (
+      <section class="section">
+        <div class="container-site">
+          <SectionHeading eyebrow={t('nav.blog')} title={t('home.storiesTitle')} text={t('home.storiesText')}>
+            <a href={localePath(locale, '/blog')} class="btn btn-outline">
+              {t('cta.allStories')}
+              <Icon name="arrow" class="arrow" />
+            </a>
+          </SectionHeading>
+          <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {latestPosts.map((post, i) => (
+              <BlogCard post={post} locale={locale} data-reveal style={`--reveal-delay:${i * 90}ms`} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="container-site pb-8">
+    <div class="relative overflow-hidden rounded-[2rem] bg-ink px-6 py-16 text-center text-white md:px-16 md:py-24" data-reveal>
+      <Image src={rockGreen} alt="" width={220} class="pointer-events-none absolute -bottom-12 -left-8 w-40 opacity-90 md:w-56" aria-hidden="true" />
+      <Image src={rockYellow} alt="" width={160} class="pointer-events-none absolute -top-8 -right-6 w-28 rotate-45 opacity-90 md:w-40" aria-hidden="true" />
+      <h2 class="heading-lg relative mx-auto max-w-3xl">{t('home.ctaTitle')}</h2>
+      <p class="relative mx-auto mt-5 max-w-xl text-lg text-white/75">{t('home.ctaText')}</p>
+      <div class="relative mt-9 flex flex-wrap justify-center gap-3">
+        <button type="button" data-book class="btn btn-sun">
+          <Icon name="calendar" />
+          {t('cta.book')}
+        </button>
+        <a href={localePath(locale, '/courses')} class="btn btn-ghost">
+          {t('cta.exploreAll')}
+          <Icon name="arrow" class="arrow" />
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

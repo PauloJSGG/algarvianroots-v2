@@ -1,0 +1,86 @@
+---
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import type { Locale } from '~/i18n/config';
+import { useTranslations } from '~/i18n/ui';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  eyebrow?: string;
+  subtitle?: string;
+  image?: string;
+  video?: string;
+  /** full = 100svh landing; tall = ~80svh detail pages; short = page banners. */
+  size?: 'full' | 'tall' | 'short';
+  /** Shared-element View Transition name (morphs from the card that linked here). */
+  transitionName?: string;
+  scrollTarget?: string;
+}
+
+const { locale, title, eyebrow, subtitle, image, video, size = 'tall', transitionName, scrollTarget } = Astro.props;
+const t = useTranslations(locale);
+const heights = {
+  full: 'min-h-[100svh]',
+  tall: 'min-h-[82svh]',
+  short: 'min-h-[56svh] md:min-h-[60svh]',
+};
+---
+
+<section data-hero class:list={['relative isolate flex items-end overflow-hidden bg-brand-green-darker text-white', heights[size]]}>
+  <div class="absolute inset-0 -z-10" transition:name={transitionName}>
+    {
+      video ? (
+        <video
+          class="hero-media size-full object-cover"
+          src={video}
+          poster={image || undefined}
+          muted
+          loop
+          playsinline
+          preload="metadata"
+          data-autoplay
+          aria-hidden="true"
+        />
+      ) : image ? (
+        <Img src={image} alt="" width={2400} height={1400} sizes="100vw" class="hero-media size-full object-cover" priority />
+      ) : (
+        <div class="size-full bg-[radial-gradient(ellipse_at_top_right,var(--accent),var(--color-brand-green-darker))]" />
+      )
+    }
+    <div class="scrim-hero absolute inset-0"></div>
+  </div>
+
+  <div class="container-site relative pt-32 pb-16 md:pb-24">
+    <div class="max-w-4xl">
+      {eyebrow && <p class="hero-in eyebrow !text-brand-yellow" style="--d:0ms">{eyebrow}</p>}
+      <h1 class="hero-in heading-xl mt-4 drop-shadow-[0_2px_24px_rgb(0_0_0/0.35)]" style="--d:80ms">{title}</h1>
+      {subtitle && <p class="hero-in mt-6 line-clamp-4 max-w-2xl text-lg text-white/90 md:line-clamp-none md:text-xl" style="--d:160ms">{subtitle}</p>}
+      <div class="hero-in mt-8 flex flex-wrap gap-3 empty:hidden" style="--d:240ms"><slot name="actions" /></div>
+      <slot />
+    </div>
+  </div>
+
+  {
+    scrollTarget && (
+      <a
+        href={`#${scrollTarget}`}
+        class="absolute bottom-6 left-1/2 hidden size-12 -translate-x-1/2 place-items-center rounded-full border border-white/40 text-white/90 backdrop-blur-sm transition hover:bg-white/15 md:grid"
+        aria-label={t('cta.scroll')}
+      >
+        <Icon name="chevron-down" class="size-5 animate-bounce" />
+      </a>
+    )
+  }
+</section>
+
+<style>
+  .hero-media {
+    animation: settle 1.8s var(--ease-out-soft) both;
+  }
+  @keyframes settle {
+    from {
+      transform: scale(1.08);
+    }
+  }
+</style>

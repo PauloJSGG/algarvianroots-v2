@@ -1,0 +1,117 @@
+---
+import Base from '~/layouts/Base.astro';
+import Icon from '~/components/Icon.astro';
+import Img from '~/components/Img.astro';
+import BlogCard from '~/components/BlogCard.astro';
+import { cms } from '~/lib/cms';
+import { getLocaleStaticPaths, intlLocale, type Locale } from '~/i18n/config';
+import { localePath } from '~/i18n/paths';
+import { useTranslations, type UiKey } from '~/i18n/ui';
+import { md, plain } from '~/lib/markdown';
+import { site } from '~/lib/site';
+
+export async function getStaticPaths() {
+  // Missing translations fall back to English, so each locale gets every post.
+  return (
+    await Promise.all(
+      getLocaleStaticPaths().map(async ({ params, props }) =>
+        (await cms.getBlogPosts(props.locale))
+          .filter(post => post.title)
+          .map(post => ({ params: { locale: params.locale, id: post.id }, props }))
+      )
+    )
+  ).flat();
+}
+
+const { locale } = Astro.props as { locale: Locale };
+const { id } = Astro.params as { id: string };
+const t = useTranslations(locale);
+
+const posts = (await cms.getBlogPosts(locale)).filter(p => p.title);
+const post = posts.find(p => p.id === id);
+if (!post) throw new Error(`Blog post "${id}" not found`);
+
+const date = new Date(post.publishDate).toLocaleDateString(intlLocale[locale], { day: 'numeric', month: 'long', year: 'numeric' });
+const words = plain(post.content, 100000).split(' ').length;
+const minutes = Math.max(1, Math.round(words / 220));
+const related = [...posts.filter(p => p.id !== id && p.category === post.category), ...posts.filter(p => p.id !== id && p.category !== post.category)].slice(0, 3);
+const description = post.metaDescription || post.excerpt;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: post.title,
+  description: plain(description, 300),
+  image: post.featuredImage || undefined,
+  datePublished: post.publishDate,
+  author: { '@type': 'Person', name: post.author || site.name },
+  publisher: { '@type': 'Organization', name: site.name },
+  inLanguage: locale,
+};
+---
+
+<Base locale={locale} title={`${post.title} — ${site.name}`} description={description} image={post.featuredImage} type="article" jsonLd={jsonLd}>
+  <article>
+    <header class="container-site pt-10 md:pt-16">
+      <div class="mx-auto max-w-3xl text-center" data-reveal>
+        <a href={localePath(locale, '/blog')} class="inline-flex items-center gap-2 text-sm font-semibold text-brand-green hover:underline">
+          <Icon name="arrow-left" class="size-4" />
+          {t('cta.allStories')}
+        </a>
+        <p class="mt-6 text-sm font-bold tracking-[0.16em] text-brand-green uppercase">{t(`blog.cat.${post.category}` as UiKey) || post.category}</p>
+        <h1 class="heading-lg mt-3">{post.title}</h1>
+        <p class="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-ink-soft">
+          {post.author && <span>{t('blog.by', { author: post.author })}</span>}
+          <span aria-hidden="true">·</span>
+          <time datetime={post.publishDate}>{date}</time>
+          <span aria-hidden="true">·</span>
+          <span>{minutes} min</span>
+        </p>
+      </div>
+      {
+        post.featuredImage && (
+          <div class="mx-auto mt-10 aspect-[16/9] max-w-5xl overflow-hidden rounded-[2rem] bg-sand-deep" transition:name={`post-${post.id}`}>
+            <Img src={post.featuredImage} alt="" width={1600} height={900} sizes="(min-width: 1024px) 64rem, 100vw" class="size-full object-cover" priority />
+          </div>
+        )
+      }
+    </header>
+
+    <div class="container-site py-12 md:py-16">
+      <div class="mx-auto max-w-[68ch]">
+        {post.excerpt && <div class="prose-ar mb-8 text-xl font-medium text-ink" set:html={md(post.excerpt)} />}
+        <div class="prose-ar" set:html={md(post.content)} />
+        {
+          post.tags.length > 0 && (
+            <ul class="mt-10 flex flex-wrap gap-2">
+              {post.tags.map(tag => <li class="rounded-full bg-white px-3 py-1 text-sm text-ink-soft ring-1 ring-line">#{tag}</li>)}
+            </ul>
+          )
+        }
+        {
+          post.link && (
+            <a href={post.link} target="_blank" rel="noopener" class="btn btn-primary mt-10">
+              {t('blog.original')}
+              <Icon name="external" />
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </article>
+
+  {
+    related.length > 0 && (
+      <section class="section bg-white/60">
+        <div class="container-site">
+          <h2 class="heading-lg mb-10" data-reveal>{t('blog.related')}</h2>
+          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {related.map((p, i) => (
+              <BlogCard post={p} locale={locale} data-reveal style={`--reveal-delay:${i * 80}ms`} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>

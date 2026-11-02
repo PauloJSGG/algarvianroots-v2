@@ -1,0 +1,61 @@
+---
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import type { CourseSummary } from '~/lib/cms';
+import type { Locale } from '~/i18n/config';
+import { localePath } from '~/i18n/paths';
+import { useTranslations } from '~/i18n/ui';
+import { accentStyle } from '~/lib/theme';
+
+interface Props {
+  course: CourseSummary;
+  locale: Locale;
+  /** compact = horizontal row used inside category dialogs. */
+  variant?: 'card' | 'compact';
+  sizes?: string;
+  class?: string;
+  style?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+
+const { course, locale, variant = 'card', sizes = '(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw', class: className, style = '', ...rest } = Astro.props;
+const t = useTranslations(locale);
+const href = localePath(locale, `/courses/${course.custom_id}`);
+const cardStyle = `${accentStyle(course.color)};${style}`;
+const price = course.price ? new Intl.NumberFormat(locale === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(course.price) : null;
+---
+
+{
+  variant === 'compact' ? (
+    <a href={href} class:list={['group flex items-center gap-4 rounded-2xl p-2 transition hover:bg-sand', className]} style={cardStyle} data-dialog-close {...rest}>
+      <div class="size-20 shrink-0 overflow-hidden rounded-xl bg-sand-deep sm:size-24">
+        <Img src={course.image} alt="" width={192} height={192} sizes="96px" class="size-full object-cover" />
+      </div>
+      <div class="min-w-0 flex-1">
+        <p class="font-display text-xl leading-tight text-ink">{course.title}</p>
+        {price && <p class="mt-1 text-sm text-ink-soft">{t('course.from')} <strong class="text-[var(--accent)]">{price}</strong></p>}
+      </div>
+      <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] transition group-hover:bg-[var(--accent)] group-hover:text-[var(--on-accent)]">
+        <Icon name="arrow" class="size-4" />
+      </span>
+    </a>
+  ) : (
+    <a href={href} class:list={['group card img-zoom flex flex-col overflow-hidden transition duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]', className]} style={cardStyle} {...rest}>
+      <div class="relative aspect-[4/3] overflow-hidden bg-sand-deep" transition:name={`course-${course.custom_id}`}>
+        <Img src={course.image} alt="" width={800} height={600} sizes={sizes} class="size-full object-cover" />
+        {price && (
+          <span class="absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1.5 text-sm font-semibold text-ink shadow-sm backdrop-blur">
+            {t('course.from')} <span class="text-[var(--accent)]">{price}</span>
+          </span>
+        )}
+      </div>
+      <div class="flex flex-1 items-start gap-4 p-5 md:p-6">
+        <h3 class="font-display flex-1 text-2xl leading-tight text-ink">{course.title}</h3>
+        <span class="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] transition group-hover:bg-[var(--accent)] group-hover:text-[var(--on-accent)]">
+          <Icon name="arrow" class="size-5" />
+        </span>
+      </div>
+      <span class="h-1 w-full bg-[var(--accent)]" />
+    </a>
+  )
+}
