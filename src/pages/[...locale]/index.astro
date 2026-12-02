@@ -25,7 +25,7 @@ export function getStaticPaths() {
 const { locale } = Astro.props as { locale: Locale };
 const t = useTranslations(locale);
 
-const [headTitle, headDescription, heroTitle, offersTitle, aboutTitle, aboutText, findMore, categories, landing, reviews, posts, partners] =
+const [headTitle, headDescription, heroTitle, offersTitle, aboutTitle, aboutText, findMore, categories, landing, reviews, posts, partners, trustItems] =
   await Promise.all([
     assetText('head-title', locale),
     assetText('head-description', locale),
@@ -39,6 +39,7 @@ const [headTitle, headDescription, heroTitle, offersTitle, aboutTitle, aboutText
     cms.getReviews(locale),
     cms.getBlogPosts(locale),
     cms.getPartners(),
+    cms.getTrustItems(locale),
   ]);
 
 const latestPosts = posts.filter(p => p.title).slice(0, 3);
@@ -69,9 +70,7 @@ const experienceCount = new Set(categories.flatMap(c => c.courses.map(course => 
     </Fragment>
   </Hero>
 
-  <TrustStrip locale={locale} partners={partners} rating={rating} />
-
-  <RecentlyViewed locale={locale} />
+  <TrustStrip locale={locale} partners={partners} items={trustItems} rating={rating} />
 
   <section id="experiences" class="section">
     <div class="container-site">
@@ -160,4 +159,6 @@ const experienceCount = new Set(categories.flatMap(c => c.courses.map(course => 
       </div>
     </div>
   </section>
+
+  <RecentlyViewed locale={locale} class="pt-4 pb-12" />
 </Base>

@@ -14,9 +14,11 @@ import type {
   Review,
   TeamMember,
 } from './types';
+import { isLightLogo } from './logoTone';
 
-type L<T> = Record<Locale, T>;
-const pick = <T>(value: L<T>, locale: Locale) => value[locale];
+// Demo copy exists in en/pt; other locales fall back to English, like Firestore locale docs.
+type L<T> = { en: T } & Partial<Record<Locale, T>>;
+const pick = <T>(value: L<T>, locale: Locale): T => value[locale] ?? value.en;
 const photo = (seed: string, w = 1600, h = 1067) => `https://picsum.photos/seed/ar-${seed}/${w}/${h}`;
 const text = (value: string) => [{ type: 'text' as const, value }];
 
@@ -137,6 +139,11 @@ const fullCourse = (c: CourseFixture, locale: Locale): Course => ({
     { type: 'small_text', value: locale === 'pt' ? 'Ponto de encontro em Silves' : 'Meeting point in Silves' },
     { type: 'hyperlink', value: { label: 'Google Maps', url: 'https://maps.google.com/?q=Silves' } },
   ],
+  booking_highlights: [
+    { icon: 'users', text: locale === 'pt' ? 'Grupo pequeno · 2–8 pessoas' : 'Small group · 2–8 people' },
+    { icon: 'compass', text: locale === 'pt' ? 'Guia local · natureza e património' : 'Local guide · nature & heritage' },
+    { icon: 'check', text: locale === 'pt' ? 'Cancelamento gratuito até 48h antes' : 'Free cancellation up to 48h before' },
+  ],
   collapsed_section: [
     {
       title: locale === 'pt' ? 'O que está incluído' : "What's included",
@@ -187,15 +194,15 @@ const reviews: Array<Omit<Review, 'text'> & { text: L<string>; courses: string[]
 ];
 
 const blog: Array<Omit<BlogPost, 'title' | 'excerpt' | 'content' | 'metaDescription'> & { t: L<Pick<BlogPost, 'title' | 'excerpt' | 'content'>> }> = [
-  { id: 'b1', featuredImage: photo('almond'), author: 'AlgarvianRoots', publishDate: '2026-10-12T09:00:00.000Z', category: 'guides', tags: ['spring'], link: '', t: {
+  { id: 'b1', featuredImage: photo('almond'), author: 'AlgarvianRoots', publishDate: '2026-10-12T09:00:00.000Z', categories: ['guides'], tags: ['spring'], link: '', t: {
     en: { title: 'When the almond trees bloom', excerpt: 'Why late January is the secret season in the inland Algarve.', content: '## A white winter\n\nLegend says a Moorish king planted almond trees so his Nordic bride could see snow.\n\n- Best walks: Alte, Querença\n- Best time: late January to mid February' },
     pt: { title: 'Quando as amendoeiras florescem', excerpt: 'Porque é que o fim de janeiro é a estação secreta do Algarve interior.', content: '## Um inverno branco\n\nDiz a lenda que um rei mouro plantou amendoeiras para a sua noiva nórdica ver neve.\n\n- Melhores passeios: Alte, Querença\n- Melhor altura: fim de janeiro a meados de fevereiro' },
   } },
-  { id: 'b2', featuredImage: photo('market'), author: 'AlgarvianRoots', publishDate: '2026-09-03T09:00:00.000Z', category: 'news', tags: [], link: '', t: {
+  { id: 'b2', featuredImage: photo('market'), author: 'AlgarvianRoots', publishDate: '2026-09-03T09:00:00.000Z', categories: ['news', 'press_trip'], tags: [], link: '', t: {
     en: { title: 'Our new pottery partner in Porches', excerpt: 'Meet the family that has shaped Algarvian clay for four generations.', content: 'Four generations of potters, one kiln, and a lot of patience.' },
     pt: { title: 'O nosso novo parceiro de olaria em Porches', excerpt: 'Conheça a família que molda o barro algarvio há quatro gerações.', content: 'Quatro gerações de oleiros, um forno e muita paciência.' },
   } },
-  { id: 'b3', featuredImage: photo('cliffs'), author: 'AlgarvianRoots', publishDate: '2026-07-18T09:00:00.000Z', category: 'events', tags: [], link: '', t: {
+  { id: 'b3', featuredImage: photo('cliffs'), author: 'AlgarvianRoots', publishDate: '2026-07-18T09:00:00.000Z', categories: ['events', 'fam_trip'], tags: [], link: '', t: {
     en: { title: 'Summer nights in Silves', excerpt: 'The medieval fair is back — here is how to enjoy it like a local.', content: 'Every August the castle comes alive.' },
     pt: { title: 'Noites de verão em Silves', excerpt: 'A feira medieval está de volta — saiba como a aproveitar como um local.', content: 'Todos os agostos o castelo ganha vida.' },
   } },
@@ -207,7 +214,7 @@ const team: Array<Omit<TeamMember, 'role' | 'bio' | 'description'> & { role: L<s
   { id: 't3', name: 'João', order: 2, image: photo('joao', 800, 1000), linkedin: '', role: { en: 'Nature guide', pt: 'Guia de natureza' }, bio: { en: 'Birder since he could walk.', pt: 'Observa aves desde que aprendeu a andar.' } },
 ];
 
-const partners: Partner[] = [
+const partners: Omit<Partner, 'light'>[] = [
   { id: 'p1', name: 'Visit Portugal', image: '/VisitPortugal.png', url: 'https://www.visitportugal.com', priority: 0 },
   { id: 'p2', name: 'Portugal 2030', image: '/pt2030.png', url: '', priority: 1 },
   { id: 'p3', name: 'Portugal 2020', image: '/pt2020.png', url: '', priority: 2 },
@@ -225,7 +232,7 @@ const reviewOut = (r: (typeof reviews)[number], locale: Locale): Review => ({ ..
 
 export const fixtureSource: CmsSource = {
   getAssetContent: async (customId, locale) => {
-    if (customId === 'about-us') return aboutUs[locale].map(value => ({ type: 'text' as const, value }));
+    if (customId === 'about-us') return pick(aboutUs, locale).map(value => ({ type: 'text' as const, value }));
     return assets[customId] ? text(pick(assets[customId], locale)) : [];
   },
   getAssetImages: async () => [],
@@ -258,5 +265,7 @@ export const fixtureSource: CmsSource = {
   },
   getBlogPosts: async locale => blog.map(({ t, ...b }) => ({ ...b, ...pick(t, locale), metaDescription: pick(t, locale).excerpt })),
   getTeam: async locale => team.map(m => ({ ...m, role: pick(m.role, locale), bio: pick(m.bio, locale), description: '' })),
-  getPartners: async () => partners,
+  // Empty -> TrustStrip shows its built-in items.
+  getTrustItems: async () => [],
+  getPartners: async () => Promise.all(partners.map(async p => ({ ...p, light: await isLightLogo(p.image) }))),
 };

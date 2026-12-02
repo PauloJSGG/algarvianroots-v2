@@ -1,7 +1,7 @@
 ---
 import Base from '~/layouts/Base.astro';
 import Hero from '~/components/Hero.astro';
-import Icon from '~/components/Icon.astro';
+import Icon, { type IconName } from '~/components/Icon.astro';
 import Gallery from '~/components/Gallery.astro';
 import CourseInfo from '~/components/CourseInfo.astro';
 import Itinerary from '~/components/Itinerary.astro';
@@ -11,7 +11,7 @@ import StickyBookBar from '~/components/StickyBookBar.astro';
 import RecentlyViewed from '~/components/RecentlyViewed.astro';
 import Pebbles from '~/components/Pebbles.astro';
 import { cms, getListedCourses, reviewsOrAll } from '~/lib/cms';
-import { getLocaleStaticPaths, intlLocale, locales, type Locale } from '~/i18n/config';
+import { formatRating, getLocaleStaticPaths, intlLocale, locales, type Locale } from '~/i18n/config';
 import { localePath } from '~/i18n/paths';
 import { useTranslations } from '~/i18n/ui';
 import { md, plain } from '~/lib/markdown';
@@ -47,6 +47,14 @@ const related = [...others.filter(c => c.categoryId === course.categoryId), ...o
 const showPluralo = Boolean(course.show_pluralo && course.pluralo_id);
 const showWhatsApp = course.show_whatsapp || !showPluralo;
 const whatsappHref = whatsappUrl(t('whatsapp.messageAbout', { title: course.title }));
+// Per-experience lines from the CMS (course locale `booking_highlights`); generic ones otherwise.
+const bookingHighlights = course.booking_highlights.length
+  ? course.booking_highlights
+  : [
+      { icon: 'users', text: t('stats.groups') },
+      { icon: 'compass', text: t('stats.local') },
+      { icon: 'badge', text: `${t('stats.licensed')} · ${site.licence}` },
+    ];
 const price = course.price
   ? new Intl.NumberFormat(intlLocale[locale], { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(course.price)
   : null;
@@ -113,7 +121,7 @@ const jsonLd = {
     </Fragment>
     <div class="hero-in mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/90" style="--d:320ms">
       {price && <span>{t('course.from')} <span class="text-lg text-brand-yellow">{price}</span> {t('course.perPerson')}</span>}
-      {rating > 0 && <span class="inline-flex items-center gap-1.5"><Icon name="star" class="size-4 text-brand-yellow" />{rating.toFixed(1)} · {(reviews.length === 1 ? t('reviews.countOne') : t('reviews.count', { n: reviews.length }))}</span>}
+      {rating > 0 && <span class="inline-flex items-center gap-1.5"><Icon name="star" class="size-4 text-brand-yellow" />{formatRating(rating, locale)} · {(reviews.length === 1 ? t('reviews.countOne') : t('reviews.count', { n: reviews.length }))}</span>}
     </div>
   </Hero>
 
@@ -209,9 +217,9 @@ const jsonLd = {
               )
             }
             <ul class="space-y-2 border-t border-line pt-4 text-sm text-ink-soft">
-              <li class="flex items-center gap-2"><Icon name="users" class="size-4 text-[var(--accent)]" />{t('stats.groups')}</li>
-              <li class="flex items-center gap-2"><Icon name="compass" class="size-4 text-[var(--accent)]" />{t('stats.local')}</li>
-              <li class="flex items-center gap-2"><Icon name="badge" class="size-4 text-[var(--accent)]" />{t('stats.licensed')} · {site.licence}</li>
+              {bookingHighlights.map(line => (
+                <li class="flex items-start gap-2"><Icon name={line.icon as IconName} class="mt-0.5 size-4 shrink-0 text-[var(--accent)]" />{line.text}</li>
+              ))}
             </ul>
           </div>
         </div>

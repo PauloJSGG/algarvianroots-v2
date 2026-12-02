@@ -67,10 +67,10 @@ const isActive = (href: string) => route === href || route.startsWith(`${href}/`
           ))
         }
       </div>
-      <button type="button" data-book class="btn btn-sun hidden min-h-11 px-5 sm:inline-flex">
+      <a href={localePath(locale, '/courses')} class="btn btn-sun hidden min-h-11 px-5 sm:inline-flex">
         <Icon name="calendar" />
         {t('cta.book')}
-      </button>
+      </a>
       <button
         type="button"
         class="menu-btn grid size-11 place-items-center rounded-full lg:hidden"
@@ -111,10 +111,10 @@ const isActive = (href: string) => route === href || route.startsWith(`${href}/`
       }
     </nav>
     <div class="mt-auto space-y-4">
-      <button type="button" data-book class="btn btn-primary w-full">
+      <a href={localePath(locale, '/courses')} data-dialog-close class="btn btn-primary w-full">
         <Icon name="calendar" />
         {t('cta.book')}
-      </button>
+      </a>
       <div class="flex items-center justify-between">
         <div class="flex gap-1 rounded-full bg-white p-1 text-sm font-bold" role="group" aria-label={t('nav.language')}>
           {

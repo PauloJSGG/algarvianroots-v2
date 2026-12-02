@@ -23,10 +23,25 @@
   to = "/pt/about-us"
   status = 301
 
-# Portuguese 404 for /pt/* misses (the default /404.html is English)
+[[redirects]]
+  from = "/de/team"
+  to = "/de/about-us"
+  status = 301
+
+[[redirects]]
+  from = "/de/find-more"
+  to = "/de/about-us"
+  status = 301
+
+# Localised 404s for /pt/* and /de/* misses (the default /404.html is English)
 [[redirects]]
   from = "/pt/*"
   to = "/pt/404/"
+  status = 404
+
+[[redirects]]
+  from = "/de/*"
+  to = "/de/404/"
   status = 404
 
 [[headers]]

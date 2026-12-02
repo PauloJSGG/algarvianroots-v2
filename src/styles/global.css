@@ -118,25 +118,22 @@
   .eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.625rem;
     font-size: 0.75rem;
     font-weight: 700;
-    letter-spacing: 0.16em;
+    line-height: 1;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--accent);
   }
+  /* The four brand rocks (src/assets/rocks: green-1, yellow-2, blue-1, brown-1) as a tiny strip,
+     rendered at 3x so it stays crisp; regenerate from those files if the artwork changes. */
   .eyebrow::before {
     content: '';
-    width: 1.75rem;
-    height: 3px;
-    border-radius: 3px;
-    background: linear-gradient(
-      90deg,
-      var(--color-brand-green) 0 25%,
-      var(--color-brand-yellow) 25% 50%,
-      var(--color-brand-blue) 50% 75%,
-      var(--color-brand-brown) 75%
-    );
+    flex: none;
+    height: 0.8rem;
+    aspect-ratio: 164 / 36;
+    background: url('data:image/png;base64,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') no-repeat left bottom / contain;
   }
 
   .heading-xl {
@@ -203,14 +200,16 @@
   .btn-sun:hover {
     background: #e6b93d;
   }
+  /* Dark glass so it reads over photos/video as well as on dark sections. */
   .btn-ghost {
-    background: rgb(255 255 255 / 0.12);
+    background: rgb(10 25 17 / 0.4);
     color: #fff;
-    border: 1px solid rgb(255 255 255 / 0.4);
-    backdrop-filter: blur(8px);
+    border: 1px solid rgb(255 255 255 / 0.6);
+    backdrop-filter: blur(10px);
   }
   .btn-ghost:hover {
-    background: rgb(255 255 255 / 0.22);
+    background: rgb(10 25 17 / 0.55);
+    border-color: #fff;
   }
   .btn-outline {
     border: 1.5px solid currentColor;
@@ -418,9 +417,17 @@
   .scrim-b {
     background: linear-gradient(180deg, rgb(10 25 17 / 0) 35%, rgb(10 25 17 / 0.82) 100%);
   }
+  /* Top fade for the header, a bottom fade and a left-side shade behind the
+     bottom-left hero text so it stays readable over bright video frames. */
   .scrim-hero {
     background:
-      linear-gradient(180deg, rgb(10 25 17 / 0.45) 0%, rgb(10 25 17 / 0) 28%),
-      linear-gradient(0deg, rgb(10 25 17 / 0.75) 0%, rgb(10 25 17 / 0.1) 55%);
+      linear-gradient(180deg, rgb(10 25 17 / 0.5) 0%, rgb(10 25 17 / 0) 28%),
+      linear-gradient(90deg, rgb(10 25 17 / 0.55) 0%, rgb(10 25 17 / 0.25) 45%, rgb(10 25 17 / 0) 75%),
+      linear-gradient(0deg, rgb(10 25 17 / 0.88) 0%, rgb(10 25 17 / 0.45) 40%, rgb(10 25 17 / 0.1) 70%);
+  }
+  .hero-text-shadow {
+    text-shadow:
+      0 1px 2px rgb(0 0 0 / 0.45),
+      0 2px 18px rgb(0 0 0 / 0.45);
   }
 }

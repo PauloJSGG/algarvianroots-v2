@@ -1,23 +1,32 @@
 ---
 import Icon, { type IconName } from './Icon.astro';
-import type { Partner } from '~/lib/cms';
-import type { Locale } from '~/i18n/config';
+import type { Partner, TrustItem } from '~/lib/cms';
+import { formatRating, type Locale } from '~/i18n/config';
 import { useTranslations } from '~/i18n/ui';
 
 interface Props {
   locale: Locale;
   partners: Partner[];
+  /** From the CMS `trust_items` collection; empty -> built-in items below. */
+  items?: TrustItem[];
   rating?: number;
 }
 
-const { locale, partners, rating } = Astro.props;
+const { locale, partners, items = [], rating } = Astro.props;
 const t = useTranslations(locale);
-const stats: { icon: IconName; label: string }[] = [
-  { icon: 'users', label: t('stats.groups') },
-  { icon: 'compass', label: t('stats.local') },
-  { icon: 'badge', label: t('stats.licensed') },
-  ...(rating ? [{ icon: 'star' as const, label: `${rating.toFixed(1)}/5 ${t('stats.rating')}` }] : []),
+const fallback: Omit<TrustItem, 'id' | 'order'>[] = [
+  { icon: 'users', type: 'text', label: t('stats.groups') },
+  { icon: 'compass', type: 'text', label: t('stats.local') },
+  { icon: 'badge', type: 'text', label: t('stats.licensed') },
+  { icon: 'star', type: 'rating', label: t('stats.rating') },
 ];
+const stats = (items.length ? items : fallback)
+  // Rating items need a computed score; skip them when there are no reviews.
+  .filter(i => i.type !== 'rating' || rating)
+  .map(i => ({
+    icon: i.icon as IconName,
+    label: i.type === 'rating' && rating ? `${formatRating(rating, locale)}/5 ${i.label}` : i.label,
+  }));
 // Duplicate the logo list so the marquee loops seamlessly.
 const loop = partners.length > 3 ? [...partners, ...partners] : partners;
 ---
@@ -43,10 +52,10 @@ const loop = partners.length > 3 ? [...partners, ...partners] : partners;
             <li aria-hidden={i >= partners.length ? 'true' : undefined}>
               {p.url ? (
                 <a href={p.url} target="_blank" rel="noopener" tabindex={i >= partners.length ? -1 : undefined}>
-                  <img src={p.image} alt={p.name} loading="lazy" class="h-12 w-auto max-w-[160px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0" />
+                  <img src={p.image} alt={p.name} loading="lazy" class:list={['h-12 w-auto max-w-[160px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0', p.light && 'invert']} />
                 </a>
               ) : (
-                <img src={p.image} alt={p.name} loading="lazy" class="h-12 w-auto max-w-[160px] object-contain opacity-70 grayscale" />
+                <img src={p.image} alt={p.name} loading="lazy" class:list={['h-12 w-auto max-w-[160px] object-contain opacity-70 grayscale', p.light && 'invert']} />
               )}
             </li>
           ))}

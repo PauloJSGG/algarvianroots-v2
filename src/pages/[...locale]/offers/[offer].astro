@@ -35,7 +35,7 @@ const category = categories.find(c => c.id === offer.categoryId);
 const title = offer.title || offer.name;
 const whatsappMessage = t('whatsapp.messageAbout', { title });
 const whatsappHref = whatsappUrl(whatsappMessage);
-const otherCategories = categories.filter(c => c.offerSlug !== slug).slice(0, 6);
+const otherCategories = categories.filter(c => !c.offers.some(o => o.slug === slug)).slice(0, 6);
 const heroImage = offer.images[0] || category?.image;
 ---
 

@@ -1,14 +1,19 @@
 // Build-time cache: every page of a static build runs in the same process, so
 // shared data (categories, reviews, storage URLs, …) is fetched once.
-const cache = new Map<string, Promise<unknown>>();
+// In `astro dev` the process lives on, so entries expire after a few seconds: long
+// enough to share data within one page render, short enough that CMS edits and code
+// changes to the loaders show up on the next reload.
+const DEV_TTL_MS = 5_000;
+const cache = new Map<string, { value: Promise<unknown>; at: number }>();
 
 export function memo<T>(key: string, load: () => Promise<T>): Promise<T> {
-  let hit = cache.get(key) as Promise<T> | undefined;
-  if (!hit) {
-    hit = load();
-    cache.set(key, hit);
-    // Don't cache failures; let the next caller retry.
-    hit.catch(() => cache.delete(key));
+  const entry = cache.get(key);
+  if (entry && !(import.meta.env.DEV && Date.now() - entry.at > DEV_TTL_MS)) {
+    return entry.value as Promise<T>;
   }
-  return hit;
+  const value = load();
+  cache.set(key, { value, at: Date.now() });
+  // Don't cache failures; let the next caller retry.
+  value.catch(() => cache.delete(key));
+  return value;
 }

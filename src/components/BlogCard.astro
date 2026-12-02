@@ -19,7 +19,7 @@ const { post, locale, featured = false, ...rest } = Astro.props;
 const t = useTranslations(locale);
 const href = localePath(locale, `/blog/${post.id}`);
 const date = new Date(post.publishDate).toLocaleDateString(intlLocale[locale], { day: 'numeric', month: 'short', year: 'numeric' });
-const category = t(`blog.cat.${post.category}` as UiKey) || post.category;
+const categories = post.categories.map(c => t(`blog.cat.${c}` as UiKey) || c);
 ---
 
 <a
@@ -29,7 +29,9 @@ const category = t(`blog.cat.${post.category}` as UiKey) || post.category;
 >
   <div class:list={['relative overflow-hidden bg-sand-deep', featured ? 'aspect-[16/10] lg:aspect-auto lg:w-3/5' : 'aspect-[16/10]']} transition:name={`post-${post.id}`}>
     <Img src={post.featuredImage} alt="" width={featured ? 1200 : 720} height={featured ? 800 : 450} sizes={featured ? '(min-width: 1024px) 50vw, 90vw' : '(min-width: 1024px) 30vw, 90vw'} class="size-full object-cover" />
-    <span class="absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1 text-xs font-bold tracking-wide text-brand-green uppercase">{category}</span>
+    <div class="absolute top-4 right-4 left-4 flex flex-wrap gap-1.5">
+      {categories.map(label => <span class="rounded-full bg-white/95 px-3 py-1 text-xs font-bold tracking-wide text-brand-green uppercase">{label}</span>)}
+    </div>
   </div>
   <div class:list={['flex flex-1 flex-col p-6', featured && 'lg:justify-center lg:p-10']}>
     <time datetime={post.publishDate} class="text-sm text-ink-soft">{date}</time>

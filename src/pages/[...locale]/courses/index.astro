@@ -19,15 +19,20 @@ export function getStaticPaths() {
 const { locale } = Astro.props as { locale: Locale };
 const t = useTranslations(locale);
 
-const [categories, reviews, partners, landing] = await Promise.all([
+const [categories, reviews, partners, landing, trustItems] = await Promise.all([
   getCategoriesWithCourses(locale),
   cms.getReviews(locale),
   cms.getPartners(),
   cms.getLandingImages(locale),
+  cms.getTrustItems(locale),
 ]);
 
 const courses = categories.flatMap(c => c.courses);
-const offerTiles = categories.filter(c => c.offerSlug);
+// One card per custom offer. A category's only offer keeps the category name; when a
+// category has several (Accommodation), each card uses the offer's own name.
+const offerTiles = categories.flatMap(c =>
+  c.offers.map(o => ({ ...o, categoryId: c.id, pebble: c.image, title: c.offers.length > 1 ? o.name : c.name, cover: o.image || c.cover }))
+);
 const heroImage = landing[0]?.image ?? categories[0]?.image;
 const rating = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : undefined;
 
@@ -50,7 +55,7 @@ const why = [
     scrollTarget="list"
   />
 
-  <TrustStrip locale={locale} partners={partners} rating={rating} />
+  <TrustStrip locale={locale} partners={partners} items={trustItems} rating={rating} />
 
   <RecentlyViewed locale={locale} />
 
@@ -95,14 +100,14 @@ const why = [
         {
           offerTiles.map(c => (
             <a
-              href={localePath(locale, `/offers/${c.offerSlug}`)}
+              href={localePath(locale, `/offers/${c.slug}`)}
               class="group img-zoom relative isolate flex min-h-[22rem] flex-col justify-end overflow-hidden rounded-[1.75rem] p-6 text-white shadow-[var(--shadow-card)] transition duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
               data-filter-item="experiences"
-              data-tags={c.id}
+              data-tags={c.categoryId}
               data-reveal
-              style={`view-transition-name:card-offer-${c.offerSlug}`}
+              style={`view-transition-name:card-offer-${c.slug}`}
             >
-              <div class="absolute inset-0 -z-10" transition:name={`offer-${c.offerSlug}`}>
+              <div class="absolute inset-0 -z-10" transition:name={`offer-${c.slug}`}>
                 {c.cover ? (
                   <Img src={c.cover} alt="" width={800} height={900} sizes="(min-width: 1024px) 30vw, 90vw" class="size-full object-cover" />
                 ) : (
@@ -110,8 +115,8 @@ const why = [
                 )}
               </div>
               <div class="scrim-b absolute inset-0 -z-10" />
-              <Img src={c.image} alt="" width={120} height={104} fit="contain" sizes="64px" class="pebble mb-auto size-14 object-contain drop-shadow-lg" />
-              <h2 class="font-display text-3xl leading-tight">{c.name}</h2>
+              <Img src={c.pebble} alt="" width={120} height={104} fit="contain" sizes="64px" class="pebble mb-auto size-14 object-contain drop-shadow-lg" />
+              <h2 class="font-display text-3xl leading-tight">{c.title}</h2>
               <span class="mt-3 inline-flex items-center gap-2 font-semibold text-brand-yellow">
                 {t('cta.discover')}
                 <Icon name="arrow" class="size-4 transition group-hover:translate-x-1" />

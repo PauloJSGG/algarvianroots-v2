@@ -3,10 +3,10 @@ import Icon from './Icon.astro';
 import Stars from './Stars.astro';
 import RailControls from './RailControls.astro';
 import type { Review } from '~/lib/cms';
-import { intlLocale, type Locale } from '~/i18n/config';
+import { formatRating, intlLocale, type Locale } from '~/i18n/config';
 import { useTranslations } from '~/i18n/ui';
 import { mdInline } from '~/lib/markdown';
-import { tripadvisorUrl } from '~/lib/site';
+import { site, tripadvisorUrl } from '~/lib/site';
 
 interface Props {
   reviews: Review[];
@@ -29,15 +29,19 @@ const avatarColors = ['bg-brand-green', 'bg-brand-blue', 'bg-brand-yellow text-i
     <section class="section overflow-hidden" aria-labelledby="reviews-title">
       <div class="container-site mb-10 flex flex-wrap items-end gap-6">
         <div class="max-w-2xl" data-reveal>
-          <p class="eyebrow">Tripadvisor · Google</p>
+          <p class="eyebrow">
+            <a href={tripadvisorUrl(locale)} target="_blank" rel="noopener" class="hover:underline">Tripadvisor</a>
+            <span aria-hidden="true">·</span>
+            <a href={site.googleReviewsUrl} target="_blank" rel="noopener" class="hover:underline">Google</a>
+          </p>
           <h2 id="reviews-title" class="heading-lg mt-3">{title ?? t('reviews.title')}</h2>
           <p class="mt-4 text-lg text-ink-soft">{subtitle ?? t('reviews.subtitle')}</p>
         </div>
         <div class="ml-auto flex items-center gap-6">
-          <a href={tripadvisorUrl(locale)} target="_blank" rel="noopener" class="hidden items-center gap-3 rounded-full bg-white px-5 py-3 shadow-[var(--shadow-card)] sm:flex">
-            <span class="font-display text-3xl leading-none">{average.toFixed(1)}</span>
+          <a href={site.googleReviewsUrl} target="_blank" rel="noopener" class="hidden items-center gap-3 rounded-full bg-white px-5 py-3 shadow-[var(--shadow-card)] transition hover:shadow-[var(--shadow-lift)] sm:flex">
+            <span class="font-display text-3xl leading-none">{formatRating(average, locale)}</span>
             <span class="flex flex-col">
-              <Stars rating={average} label={t('reviews.stars', { n: average.toFixed(1) })} />
+              <Stars rating={average} label={t('reviews.stars', { n: formatRating(average, locale) })} />
               <span class="text-xs text-ink-soft">{(reviews.length === 1 ? t('reviews.countOne') : t('reviews.count', { n: reviews.length }))}</span>
             </span>
           </a>

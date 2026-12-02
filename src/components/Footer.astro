@@ -14,6 +14,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+// Terms/privacy PDFs exist in en and pt only.
+const legalLocale = locale === 'pt' ? 'pt' : 'en';
 const year = new Date().getFullYear();
 
 const social = [
@@ -82,9 +84,10 @@ const badges = [
       <div>
         <h2 class="text-sm font-bold tracking-[0.16em] text-brand-yellow uppercase" style="font-family: var(--font-sans)">{t('footer.legal')}</h2>
         <ul class="mt-5 space-y-3 text-white/80">
-          <li><a class="hover:text-white" href={`/terms-${locale}-2022.pdf`} target="_blank" rel="noopener">{t('footer.terms')}</a></li>
-          <li><a class="hover:text-white" href={`/privacy-${locale}-2022.pdf`} target="_blank" rel="noopener">{t('footer.privacy')}</a></li>
+          <li><a class="hover:text-white" href={`/terms-${legalLocale}-2022.pdf`} target="_blank" rel="noopener">{t('footer.terms')}</a></li>
+          <li><a class="hover:text-white" href={`/privacy-${legalLocale}-2022.pdf`} target="_blank" rel="noopener">{t('footer.privacy')}</a></li>
           <li>{t('footer.licence')} {site.licence}</li>
+          <li>{t('footer.licence')} {site.travelAgencyLicence}</li>
           <li>
             <a href="https://www.livroreclamacoes.pt/Inicio/CentrosArbitragem" target="_blank" rel="noopener" class="inline-block opacity-80 transition hover:opacity-100">
               <img src="/livro_reclamacoes.svg" alt={t('footer.complaints')} width="110" height="45" loading="lazy" class="h-auto w-[110px]" />

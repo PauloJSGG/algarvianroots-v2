@@ -7,14 +7,16 @@ interface Props {
   locale: Locale;
   /** Course id to leave out (the one being viewed). */
   exclude?: string;
+  /** Spacing classes for the section; replaces the default `pt-12`. */
+  class?: string;
 }
 
-const { locale, exclude } = Astro.props;
+const { locale, exclude, class: className } = Astro.props;
 const t = useTranslations(locale);
 // Filled client-side from localStorage (see scripts/app.ts); stays hidden when empty.
 ---
 
-<section data-recent data-exclude={exclude} hidden class="container-site pt-12">
+<section data-recent data-exclude={exclude} hidden class:list={['container-site', className ?? 'pt-12']}>
   <h2 class="text-sm font-bold tracking-[0.16em] text-ink-soft uppercase" style="font-family: var(--font-sans)">{t('courses.recent')}</h2>
   <div data-recent-list class="mt-4 flex gap-3 overflow-x-auto pb-2"></div>
   <template>

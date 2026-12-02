@@ -53,9 +53,9 @@ const heights = {
 
   <div class="container-site relative pt-32 pb-16 md:pb-24">
     <div class="max-w-4xl">
-      {eyebrow && <p class="hero-in eyebrow !text-brand-yellow" style="--d:0ms">{eyebrow}</p>}
-      <h1 class="hero-in heading-xl mt-4 drop-shadow-[0_2px_24px_rgb(0_0_0/0.35)]" style="--d:80ms">{title}</h1>
-      {subtitle && <p class="hero-in mt-6 line-clamp-4 max-w-2xl text-lg text-white/90 md:line-clamp-none md:text-xl" style="--d:160ms">{subtitle}</p>}
+      {eyebrow && <p class="eyebrow hero-in hero-text-shadow !text-brand-yellow md:text-sm" style="--d:0ms">{eyebrow}</p>}
+      <h1 class="hero-in hero-text-shadow heading-xl mt-4" style="--d:80ms">{title}</h1>
+      {subtitle && <p class="hero-in hero-text-shadow mt-6 line-clamp-4 max-w-2xl text-lg text-white md:line-clamp-none md:text-xl" style="--d:160ms">{subtitle}</p>}
       <div class="hero-in mt-8 flex flex-wrap gap-3 empty:hidden" style="--d:240ms"><slot name="actions" /></div>
       <slot />
     </div>
@@ -68,7 +68,7 @@ const heights = {
         class="absolute bottom-6 left-1/2 hidden size-12 -translate-x-1/2 place-items-center rounded-full border border-white/40 text-white/90 backdrop-blur-sm transition hover:bg-white/15 md:grid"
         aria-label={t('cta.scroll')}
       >
-        <Icon name="chevron-down" class="size-5 animate-bounce" />
+        <Icon name="chevron-down" class="scroll-cue size-5" />
       </a>
     )
   }
@@ -81,6 +81,25 @@ const heights = {
   @keyframes settle {
     from {
       transform: scale(1.08);
+    }
+  }
+  /* Bobs evenly around the centre of the circle (Tailwind's bounce only moves upward). */
+  /* :global: the <svg> is rendered by Icon.astro, outside this component's style scope. */
+  :global(.scroll-cue) {
+    animation: scroll-cue 1.6s ease-in-out infinite;
+  }
+  @keyframes scroll-cue {
+    0%,
+    100% {
+      transform: translateY(-3px);
+    }
+    50% {
+      transform: translateY(3px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(.scroll-cue) {
+      animation: none;
     }
   }
 </style>

@@ -252,9 +252,10 @@ function rememberCourse(el: HTMLElement) {
 
 function renderRecent(container: HTMLElement) {
   const exclude = container.dataset.exclude;
-  const lang = document.documentElement.lang.startsWith('pt') ? 'pt' : 'en';
-  // Only show items whose link belongs to the current locale.
-  const items = readRecent().filter(r => r.id !== exclude && (lang === 'pt') === r.href.startsWith('/pt/'));
+  // Only show items whose link belongs to the current locale (English has no prefix).
+  const prefix = /^\/(pt|de)(?=\/|$)/;
+  const current = location.pathname.match(prefix)?.[1] ?? '';
+  const items = readRecent().filter(r => r.id !== exclude && (r.href.match(prefix)?.[1] ?? '') === current);
   const list = $('[data-recent-list]', container);
   const template = $<HTMLTemplateElement>('template', container);
   if (!items.length || !list || !template) return;

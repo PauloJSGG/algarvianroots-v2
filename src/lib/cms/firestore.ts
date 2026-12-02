@@ -18,6 +18,8 @@ import {
 import { getDownloadURL, getStorage, ref } from 'firebase/storage';
 import { defaultLocale, type Locale } from '~/i18n/config';
 import { memo } from './memo';
+import { site } from '~/lib/site';
+import { isLightLogo } from './logoTone';
 import type {
   AssetContentEntry,
   BlogPost,
@@ -31,11 +33,13 @@ import type {
   CustomOffer,
   CustomOfferSummary,
   ItineraryRow,
+  IconLine,
   ItinerarySection,
   LandingImage,
   Partner,
   Review,
   TeamMember,
+  TrustItem,
 } from './types';
 
 const app = initializeApp({
@@ -143,8 +147,24 @@ const normalizeColor = (value: unknown): BrandColor => {
   return brandColors.includes(base as BrandColor) ? (base as BrandColor) : 'green';
 };
 
-/** Prices aren't maintained everywhere in the CMS; 0/1 are placeholders, not real prices. */
-const coursePrice = (value: unknown): number | null => (typeof value === 'number' && value > 1 ? value : null);
+/** Prices aren't maintained everywhere in the CMS; missing or placeholder values (< 10) -> the default "from" price. */
+const coursePrice = (value: unknown): number =>
+  typeof value === 'number' && value >= site.minRealPrice ? value : site.defaultPriceFrom;
+
+/** CMS array of { icon, text } maps -> lines with text. */
+const iconLines = (value: unknown): IconLine[] =>
+  Array.isArray(value)
+    ? value
+        .map(v => ({ icon: str(v?.icon) || 'check', text: str(v?.text).trim() }))
+        .filter(l => l.text)
+    : [];
+
+/** `categories` (array) with fallback to the legacy single `category`; never empty. */
+const blogCategoriesOf = (data: DocumentData): string[] => {
+  const list = Array.isArray(data.categories) ? data.categories : [data.category];
+  const slugs = [...new Set(list.map(str).map(s => s.trim()).filter(Boolean))];
+  return slugs.length ? slugs : ['general'];
+};
 
 const deriveAvatar = (name: string): string => {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -364,28 +384,20 @@ export const firestoreSource: CmsSource = {
         show_whatsapp: data.show_whatsapp === true,
         info,
         collapsed_section: collapsedRows(loc),
+        booking_highlights: iconLines(loc.booking_highlights),
         map_view,
         full_itinerary,
       };
       return course;
     }),
 
-  // One offer per category: if two offers reference the same category, the first wins.
   getCustomOffers: () =>
     memo('offers', async () => {
-      const seen = new Set<string>();
+      // A category can hold several offers (e.g. Accommodation: Casa Simões + Quinta Simões).
       const result: CustomOfferSummary[] = [];
       for (const { id, data } of await rawOffers()) {
         if (data.hidden || !data.custom_id) continue;
-        const categoryId = refId(data.category_reference);
-        if (categoryId) {
-          if (seen.has(categoryId)) {
-            console.warn(`[cms] offer "${data.custom_id}" reuses category "${categoryId}"; skipping mapping.`);
-            continue;
-          }
-          seen.add(categoryId);
-        }
-        result.push({ id, custom_id: data.custom_id, slug: offerSlug(data.custom_id), categoryId });
+        result.push({ id, custom_id: data.custom_id, slug: offerSlug(data.custom_id), categoryId: refId(data.category_reference) });
       }
       return result;
     }),
@@ -458,7 +470,7 @@ export const firestoreSource: CmsSource = {
             featuredImage: await storageUrl(data.featuredImage),
             author: str(data.author),
             publishDate: toIso(data.publishDate) || new Date().toISOString(),
-            category: str(data.category) || 'general',
+            categories: blogCategoriesOf(data),
             tags: Array.isArray(data.tags) ? data.tags : [],
             link: str(data.link),
             title: str(loc.title),
@@ -497,17 +509,47 @@ export const firestoreSource: CmsSource = {
     memo('partners', async () => {
       const snap = await getDocs(collection(db, 'partners'));
       const partners = await Promise.all(
-        snap.docs.map(
-          async (d): Promise<Partner> => ({
+        snap.docs.map(async (d): Promise<Partner> => {
+          const image = await storageUrl(d.data().image);
+          return {
             id: d.id,
             name: str(d.data().custom_id),
             url: str(d.data().url),
             priority: num(d.data().priority),
-            image: await storageUrl(d.data().image),
-          })
-        )
+            image,
+            light: await isLightLogo(image),
+          };
+        })
       );
       return partners.filter(p => p.image).sort((a, b) => a.priority - b.priority);
+    }),
+
+  // Small collection: filter/sort in memory to avoid needing a composite index.
+  // Empty or unreadable -> [] and TrustStrip falls back to its built-in items.
+  getTrustItems: locale =>
+    memo(`trust:${locale}`, async () => {
+      try {
+        const snap = await getDocs(collection(db, 'trust_items'));
+        const items = await Promise.all(
+          snap.docs
+            .filter(d => d.data().active !== false)
+            .map(async (d): Promise<TrustItem> => {
+              const data = d.data();
+              const loc = await localeDoc('trust_items', d.id, locale);
+              return {
+                id: d.id,
+                icon: str(data.icon) || 'check',
+                type: data.type === 'rating' ? 'rating' : 'text',
+                label: str(loc.label),
+                order: num(data.order),
+              };
+            })
+        );
+        return items.filter(i => i.label).sort((a, b) => a.order - b.order);
+      } catch (err) {
+        console.warn('[cms] Could not load trust_items, using built-in trust strip:', err);
+        return [];
+      }
     }),
 };
 

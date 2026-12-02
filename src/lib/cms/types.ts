@@ -33,9 +33,17 @@ export interface CourseSummary {
   hidden: boolean;
 }
 
+/** A custom offer as listed under its category (e.g. the two accommodations). */
+export interface OfferTile {
+  slug: string;
+  name: string;
+  description: string;
+  image: string;
+}
+
 export interface CategoryWithCourses extends Category {
-  /** Slug of the custom offer this category links to, if any (one offer per category). */
-  offerSlug: string | null;
+  /** Custom offers in this category (a category can have several, e.g. Accommodation). */
+  offers: OfferTile[];
   courses: CourseSummary[];
   /** Photo for the tile (first course photo or the offer's first image); `image` is the pebble emblem. */
   cover: string;
@@ -62,6 +70,12 @@ export interface CollapsedRow {
   text: string;
 }
 
+/** A short line with an icon (icon name from components/Icon.astro). */
+export interface IconLine {
+  icon: string;
+  text: string;
+}
+
 export interface Course extends CourseSummary {
   meta_description: string;
   meta_tags: string[];
@@ -75,6 +89,8 @@ export interface Course extends CourseSummary {
   show_whatsapp: boolean;
   info: CourseInfoItem[];
   collapsed_section: CollapsedRow[];
+  /** Lines under the booking buttons; empty -> the page shows generic ones. */
+  booking_highlights: IconLine[];
   map_view: ItinerarySection[];
   full_itinerary: ItinerarySection[];
 }
@@ -117,18 +133,33 @@ export interface Review {
   priority: number;
 }
 
+/** Blog category slugs (CMS `categories` enum), in display order. */
+export const blogCategories = ['general', 'news', 'guides', 'events', 'press_trip', 'fam_trip'] as const;
+
 export interface BlogPost {
   id: string;
   featuredImage: string;
   author: string;
   publishDate: string;
-  category: string;
+  /** One or more category slugs; never empty (defaults to `general`). */
+  categories: string[];
   tags: string[];
   link: string;
   title: string;
   excerpt: string;
   content: string;
   metaDescription: string;
+}
+
+/** CMS `trust_items`: highlights in the strip under the hero. */
+export interface TrustItem {
+  id: string;
+  /** Icon name from components/Icon.astro. */
+  icon: string;
+  /** `rating` shows the average review score before the label. */
+  type: 'text' | 'rating';
+  label: string;
+  order: number;
 }
 
 export interface TeamMember {
@@ -148,6 +179,8 @@ export interface Partner {
   image: string;
   url: string;
   priority: number;
+  /** White/near-white logo on transparency; rendered inverted on light backgrounds. */
+  light: boolean;
 }
 
 /** Everything the site reads from the CMS. Implemented by Firestore and by demo fixtures. */
@@ -166,4 +199,5 @@ export interface CmsSource {
   getBlogPosts(locale: Locale): Promise<BlogPost[]>;
   getTeam(locale: Locale): Promise<TeamMember[]>;
   getPartners(): Promise<Partner[]>;
+  getTrustItems(locale: Locale): Promise<TrustItem[]>;
 }

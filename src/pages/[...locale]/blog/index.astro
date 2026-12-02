@@ -1,7 +1,7 @@
 ---
 import Base from '~/layouts/Base.astro';
 import BlogCard from '~/components/BlogCard.astro';
-import { cms } from '~/lib/cms';
+import { blogCategories, cms } from '~/lib/cms';
 import { getLocaleStaticPaths, type Locale } from '~/i18n/config';
 import { useTranslations, type UiKey } from '~/i18n/ui';
 import { site } from '~/lib/site';
@@ -14,7 +14,9 @@ const { locale } = Astro.props as { locale: Locale };
 const t = useTranslations(locale);
 
 const posts = (await cms.getBlogPosts(locale)).filter(p => p.title);
-const categories = [...new Set(posts.map(p => p.category))];
+// Categories in use, known ones in CMS order first, then any unknown slugs.
+const used = new Set(posts.flatMap(p => p.categories));
+const categories = [...blogCategories.filter(c => used.has(c)), ...[...used].filter(c => !(blogCategories as readonly string[]).includes(c))];
 const [featured, ...rest] = posts;
 ---
 
@@ -44,9 +46,9 @@ const [featured, ...rest] = posts;
             </div>
           )}
           <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {featured && <BlogCard post={featured} locale={locale} featured data-filter-item="posts" data-tags={featured.category} />}
+            {featured && <BlogCard post={featured} locale={locale} featured data-filter-item="posts" data-tags={featured.categories.join(' ')} />}
             {rest.map((post, i) => (
-              <BlogCard post={post} locale={locale} data-filter-item="posts" data-tags={post.category} data-reveal style={`--reveal-delay:${(i % 3) * 80}ms`} />
+              <BlogCard post={post} locale={locale} data-filter-item="posts" data-tags={post.categories.join(' ')} data-reveal style={`--reveal-delay:${(i % 3) * 80}ms`} />
             ))}
           </div>
         </>

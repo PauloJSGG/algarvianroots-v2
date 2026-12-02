@@ -15,7 +15,7 @@ export default defineConfig({
     sitemap({
       i18n: {
         defaultLocale: 'en',
-        locales: { en: 'en-US', pt: 'pt-PT' },
+        locales: { en: 'en-US', pt: 'pt-PT', de: 'de-DE' },
       },
       changefreq: 'weekly',
       priority: 0.7,
@@ -25,7 +25,7 @@ export default defineConfig({
 
   i18n: {
     defaultLocale: 'en',
-    locales: ['en', 'pt'],
+    locales: ['en', 'pt', 'de'],
     routing: { prefixDefaultLocale: false },
   },
 

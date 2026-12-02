@@ -34,7 +34,14 @@ if (!post) throw new Error(`Blog post "${id}" not found`);
 const date = new Date(post.publishDate).toLocaleDateString(intlLocale[locale], { day: 'numeric', month: 'long', year: 'numeric' });
 const words = plain(post.content, 100000).split(' ').length;
 const minutes = Math.max(1, Math.round(words / 220));
-const related = [...posts.filter(p => p.id !== id && p.category === post.category), ...posts.filter(p => p.id !== id && p.category !== post.category)].slice(0, 3);
+// Most shared categories first; ties keep the newest-first order.
+const shared = (p: typeof post) => p.categories.filter(c => post.categories.includes(c)).length;
+const related = posts
+  .filter(p => p.id !== id)
+  .map((p, i) => ({ p, i, score: shared(p) }))
+  .sort((a, b) => b.score - a.score || a.i - b.i)
+  .slice(0, 3)
+  .map(({ p }) => p);
 const description = post.metaDescription || post.excerpt;
 
 const jsonLd = {
@@ -58,7 +65,7 @@ const jsonLd = {
           <Icon name="arrow-left" class="size-4" />
           {t('cta.allStories')}
         </a>
-        <p class="mt-6 text-sm font-bold tracking-[0.16em] text-brand-green uppercase">{t(`blog.cat.${post.category}` as UiKey) || post.category}</p>
+        <p class="mt-6 text-sm font-bold tracking-[0.16em] text-brand-green uppercase">{post.categories.map(c => t(`blog.cat.${c}` as UiKey) || c).join(' · ')}</p>
         <h1 class="heading-lg mt-3">{post.title}</h1>
         <p class="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-ink-soft">
           {post.author && <span>{t('blog.by', { author: post.author })}</span>}
