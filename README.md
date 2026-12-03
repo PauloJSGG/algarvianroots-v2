@@ -44,6 +44,8 @@ falls back to English.
 ## Deploy (Netlify)
 
 `netlify.toml` keeps v1's redirects and cache headers. On Netlify (`NETLIFY=true`) the Netlify adapter is
-enabled and images are served through Netlify Image CDN; locally they are optimised at build time with sharp.
+enabled with its Image CDN turned off: images are resized at build time with sharp (locally too), so only the
+resized copies are published and the original Firebase files never appear in the HTML. The first build after a
+cache clear takes a few minutes longer while the photos are downloaded and resized.
 Set the six `PUBLIC_*` env vars in the site settings. Like v1 this is a static build, so published CMS
 changes appear after the next deploy (reuse v1's build hook if it has one).

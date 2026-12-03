@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import ResizedImg from './ResizedImg.astro';
 import type { CourseInfoItem } from '~/lib/cms';
 import { groupInfo } from '~/lib/courseInfo';
 
@@ -15,9 +16,11 @@ const groups = groupInfo(Astro.props.info);
     <ul class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
       {groups.map(group => (
         <li class="flex flex-col gap-2 rounded-2xl border border-line bg-white p-4">
-          <span class="grid size-11 place-items-center rounded-full bg-[var(--accent)] p-2.5 text-[var(--on-accent)]">
+          <span class="grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--accent)] text-[var(--on-accent)]">
+            {/* Fixed box: CMS icons are SVGs with large intrinsic sizes (~2000px), which would
+                otherwise stretch the grid cell past the circle and push the icon off-centre. */}
             {group.icon ? (
-              <img src={group.icon} alt="" class="size-full object-contain brightness-0 invert" loading="lazy" />
+              <ResizedImg src={group.icon} resize={{ width: 48 }} alt="" width="24" height="24" class="size-6 object-contain brightness-0 invert" loading="lazy" />
             ) : group.link ? (
               <Icon name="link" />
             ) : (

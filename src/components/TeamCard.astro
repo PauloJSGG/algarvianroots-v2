@@ -2,7 +2,7 @@
 import Img from './Img.astro';
 import Icon from './Icon.astro';
 import type { TeamMember } from '~/lib/cms';
-import { md } from '~/lib/markdown';
+import { richText } from '~/lib/images';
 
 interface Props {
   member: TeamMember;
@@ -34,7 +34,7 @@ const tints = ['bg-brand-green', 'bg-brand-yellow', 'bg-brand-blue', 'bg-brand-b
         )
       }
     </div>
-    {member.bio && <div class="prose-ar mt-3 text-base" set:html={md(member.bio)} />}
-    {member.description && <div class="prose-ar mt-3 text-base" set:html={md(member.description)} />}
+    {member.bio && <div class="prose-ar mt-3 text-base" set:html={richText(member.bio)} />}
+    {member.description && <div class="prose-ar mt-3 text-base" set:html={richText(member.description)} />}
   </div>
 </article>

@@ -1,6 +1,7 @@
 ---
 import Img from './Img.astro';
 import Icon from './Icon.astro';
+import { resized } from '~/lib/images';
 import type { Locale } from '~/i18n/config';
 import { useTranslations } from '~/i18n/ui';
 
@@ -20,6 +21,8 @@ interface Props {
 
 const { locale, title, eyebrow, subtitle, image, video, size = 'tall', transitionName, scrollTarget } = Astro.props;
 const t = useTranslations(locale);
+// Poster shown before the video plays: a resized copy, never the original upload.
+const poster = video && image ? await resized(image, { width: 1920, quality: 70 }) : '';
 const heights = {
   full: 'min-h-[100svh]',
   tall: 'min-h-[82svh]',
@@ -34,7 +37,7 @@ const heights = {
         <video
           class="hero-media size-full object-cover"
           src={video}
-          poster={image || undefined}
+          poster={poster || undefined}
           muted
           loop
           playsinline

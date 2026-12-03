@@ -1,0 +1,17 @@
+---
+// Plain <img> for small CMS graphics (icons, partner logos) that keep their own CSS sizing.
+// Firebase files are swapped for a resized build-time copy; nothing renders if that fails.
+import type { HTMLAttributes } from 'astro/types';
+import { resized, type ResizeOptions } from '~/lib/images';
+
+type Props = Omit<HTMLAttributes<'img'>, 'src'> & {
+  src: string;
+  /** Size of the copy, ~2x the displayed size for sharp rendering on high-density screens. */
+  resize: ResizeOptions;
+};
+
+const { src, resize, ...attrs } = Astro.props;
+const url = await resized(src, resize);
+---
+
+{url && <img src={url} {...attrs} />}

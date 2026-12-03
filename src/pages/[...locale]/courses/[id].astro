@@ -14,7 +14,8 @@ import { cms, getListedCourses, reviewsOrAll } from '~/lib/cms';
 import { formatRating, getLocaleStaticPaths, intlLocale, locales, type Locale } from '~/i18n/config';
 import { localePath } from '~/i18n/paths';
 import { useTranslations } from '~/i18n/ui';
-import { md, plain } from '~/lib/markdown';
+import { plain } from '~/lib/markdown';
+import { resized, richText } from '~/lib/images';
 import { accentStyle } from '~/lib/theme';
 import { site, whatsappUrl } from '~/lib/site';
 
@@ -63,6 +64,9 @@ const description = course.meta_description || course.main_description.text || c
 const href = localePath(locale, `/courses/${id}`);
 const gallery = course.images.length ? course.images : course.image ? [course.image] : [];
 const rating = reviews.length ? reviews.reduce((s, r) => s + r.rating, 0) / reviews.length : 0;
+
+// "Recently viewed" thumbnail (56px): a small resized copy, not the original upload.
+const recentImage = await resized(gallery[0], { width: 112 });
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -131,7 +135,7 @@ const jsonLd = {
 
   <div
     hidden
-    data-recent-item={JSON.stringify({ id, title: course.title, image: gallery[0] ?? '', href })}
+    data-recent-item={JSON.stringify({ id, title: course.title, image: recentImage, href })}
   >
   </div>
 
@@ -141,7 +145,7 @@ const jsonLd = {
         <div data-reveal>
           <p class="eyebrow">{t('course.details')}</p>
           <h2 class="heading-lg mt-3">{course.title}</h2>
-          {course.main_description.text && <div class="prose-ar mt-6 text-lg" set:html={md(course.main_description.text)} />}
+          {course.main_description.text && <div class="prose-ar mt-6 text-lg" set:html={richText(course.main_description.text)} />}
         </div>
 
         {
@@ -164,7 +168,7 @@ const jsonLd = {
                       <Icon name="plus" class="size-4" />
                     </span>
                   </summary>
-                  <div class="prose-ar px-6 pb-6 text-base" set:html={md(row.text)} />
+                  <div class="prose-ar px-6 pb-6 text-base" set:html={richText(row.text)} />
                 </details>
               ))}
             </div>

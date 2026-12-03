@@ -11,6 +11,7 @@ import { switchLocalePath } from '~/i18n/paths';
 import { useTranslations } from '~/i18n/ui';
 import { site } from '~/lib/site';
 import { plain } from '~/lib/markdown';
+import { isFirebase, shareImage, withShareImages } from '~/lib/images';
 
 interface Props {
   locale: Locale;
@@ -43,7 +44,9 @@ const t = useTranslations(locale);
 const pathname = Astro.url.pathname;
 const canonical = new URL(pathname, Astro.site).href;
 const metaDescription = plain(description, 160);
-const ogImage = image ? new URL(image, Astro.site).href : new URL('/Logo_AlgarvianRoots-01.png', Astro.site).href;
+// Share previews and structured data use resized copies (absolute URLs), never the Firebase originals.
+const logoUrl = new URL('/Logo_AlgarvianRoots-01.png', Astro.site).href;
+const ogImage = (image && (isFirebase(image) ? await shareImage(image, Astro.site) : new URL(image, Astro.site).href)) || logoUrl;
 const alternates = locales.map(l => ({ lang: htmlLang[l], href: new URL(switchLocalePath(pathname, l), Astro.site).href }));
 
 const organization = {
@@ -63,7 +66,7 @@ const organization = {
   },
   sameAs: [site.social.facebook, site.social.instagram],
 };
-const structuredData = [organization, ...(jsonLd ? [jsonLd].flat() : [])];
+const structuredData = await withShareImages([organization, ...(jsonLd ? [jsonLd].flat() : [])], Astro.site);
 ---
 
 <!doctype html>

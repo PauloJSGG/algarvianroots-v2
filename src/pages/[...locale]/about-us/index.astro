@@ -9,7 +9,7 @@ import SectionHeading from '~/components/SectionHeading.astro';
 import { cms } from '~/lib/cms';
 import { getLocaleStaticPaths, type Locale } from '~/i18n/config';
 import { useTranslations } from '~/i18n/ui';
-import { md } from '~/lib/markdown';
+import { richText } from '~/lib/images';
 import { site, whatsappUrl } from '~/lib/site';
 
 export function getStaticPaths() {
@@ -49,7 +49,7 @@ const contact = [
         <p class="eyebrow">{t('about.storyTitle')}</p>
         <h2 class="heading-lg mt-3">{storyTitle}</h2>
         <div class="prose-ar mt-6 text-lg">
-          {storyBody.map(text => <Fragment set:html={md(text)} />)}
+          {storyBody.map(text => <Fragment set:html={richText(text)} />)}
         </div>
       </div>
       {

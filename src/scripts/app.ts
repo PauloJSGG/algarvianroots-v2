@@ -87,6 +87,17 @@ function updateRailButtons(rail: HTMLElement) {
 
 // ---------- delegated clicks ----------
 
+// ---------- photo protection ----------
+// No browser menu ("Save image as…") or drag-to-desktop on photos and videos. This only
+// removes the easy routes; the lightbox also shows resized copies, never the originals.
+const PROTECTED = 'img, picture, video, [data-lightbox], #lightbox';
+document.addEventListener('contextmenu', event => {
+  if ((event.target as Element | null)?.closest?.(PROTECTED)) event.preventDefault();
+});
+document.addEventListener('dragstart', event => {
+  if ((event.target as Element | null)?.closest?.('img, picture, video')) event.preventDefault();
+});
+
 document.addEventListener('click', event => {
   const target = event.target as HTMLElement;
 

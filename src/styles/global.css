@@ -34,6 +34,15 @@
 }
 
 @layer base {
+  /* Photo protection: no drag-to-desktop, no text-style selection, no iOS long-press
+     "Save image" sheet. The right-click menu is blocked in scripts/app.ts. */
+  img,
+  video {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
   :root {
     --accent: var(--color-brand-green);
     --accent-dark: var(--color-brand-green-darker);

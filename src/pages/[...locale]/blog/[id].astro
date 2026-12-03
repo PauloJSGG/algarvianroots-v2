@@ -7,7 +7,8 @@ import { cms } from '~/lib/cms';
 import { getLocaleStaticPaths, intlLocale, type Locale } from '~/i18n/config';
 import { localePath } from '~/i18n/paths';
 import { useTranslations, type UiKey } from '~/i18n/ui';
-import { md, plain } from '~/lib/markdown';
+import { plain } from '~/lib/markdown';
+import { richText } from '~/lib/images';
 import { site } from '~/lib/site';
 
 export async function getStaticPaths() {
@@ -86,8 +87,8 @@ const jsonLd = {
 
     <div class="container-site py-12 md:py-16">
       <div class="mx-auto max-w-[68ch]">
-        {post.excerpt && <div class="prose-ar mb-8 text-xl font-medium text-ink" set:html={md(post.excerpt)} />}
-        <div class="prose-ar" set:html={md(post.content)} />
+        {post.excerpt && <div class="prose-ar mb-8 text-xl font-medium text-ink" set:html={richText(post.excerpt)} />}
+        <div class="prose-ar" set:html={richText(post.content)} />
         {
           post.tags.length > 0 && (
             <ul class="mt-10 flex flex-wrap gap-2">

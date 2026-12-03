@@ -4,6 +4,7 @@ import Icon from './Icon.astro';
 import RailControls from './RailControls.astro';
 import type { Locale } from '~/i18n/config';
 import { useTranslations } from '~/i18n/ui';
+import { viewerImage } from '~/lib/images';
 
 interface Props {
   id: string;
@@ -19,7 +20,8 @@ interface Props {
 const { id, locale, images, shape = 'landscape', title, eyebrow, text } = Astro.props;
 const t = useTranslations(locale);
 const dims = shape === 'portrait' ? { w: 640, h: 800, cls: 'w-[72vw] sm:w-[22rem] aspect-[4/5]' } : { w: 960, h: 640, cls: 'w-[84vw] sm:w-[34rem] aspect-[3/2]' };
-// Full-size source for the lightbox: Firebase URLs are served as-is at original size.
+// The lightbox gets a resized copy made at build time, never the original upload.
+const viewerSrc = await Promise.all(images.map(({ src }) => viewerImage(src)));
 ---
 
 {
@@ -40,7 +42,7 @@ const dims = shape === 'portrait' ? { w: 640, h: 800, cls: 'w-[72vw] sm:w-[22rem
           <button
             type="button"
             class:list={['group img-zoom relative shrink-0 cursor-zoom-in overflow-hidden rounded-[1.5rem] bg-sand-deep', dims.cls]}
-            data-lightbox={image.src}
+            data-lightbox={viewerSrc[i] || undefined}
             data-alt={image.alt ?? image.caption ?? ''}
             aria-label={t('gallery.open', { n: i + 1 })}
           >

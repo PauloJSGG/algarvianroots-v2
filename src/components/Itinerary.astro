@@ -1,10 +1,11 @@
 ---
 import Icon from './Icon.astro';
+import ResizedImg from './ResizedImg.astro';
 import type { BrandColor, ItinerarySection } from '~/lib/cms';
 import type { Locale } from '~/i18n/config';
 import { useTranslations } from '~/i18n/ui';
-import { md } from '~/lib/markdown';
 import { iconFilter } from '~/lib/theme';
+import { richText, viewerImage } from '~/lib/images';
 
 interface Props {
   id: string;
@@ -18,9 +19,11 @@ interface Props {
 const { id, locale, color, mapImage, mapView, fullItinerary } = Astro.props;
 const t = useTranslations(locale);
 const filter = iconFilter(color);
+// The map is shown (and opened in the lightbox) as a resized build-time copy, never the original upload.
+const mapSrc = mapImage ? await viewerImage(mapImage) : '';
 
 const tabs = [
-  ...(mapImage || mapView.length ? [{ key: 'map', label: t('course.mapView'), icon: 'map' as const }] : []),
+  ...(mapSrc || mapView.length ? [{ key: 'map', label: t('course.mapView'), icon: 'map' as const }] : []),
   ...(fullItinerary.length ? [{ key: 'full', label: t('course.fullItinerary'), icon: 'list' as const }] : []),
 ];
 ---
@@ -53,11 +56,11 @@ const tabs = [
           role={tabs.length > 1 ? 'tabpanel' : undefined}
           aria-labelledby={tabs.length > 1 ? `${id}-tab-${tab.key}` : undefined}
           hidden={i > 0}
-          class:list={[tab.key === 'map' && mapImage && mapView.length && 'grid gap-6 lg:grid-cols-[1.1fr_1fr]']}
+          class:list={[tab.key === 'map' && mapSrc && mapView.length && 'grid gap-6 lg:grid-cols-[1.1fr_1fr]']}
         >
-          {tab.key === 'map' && mapImage && (
-            <button type="button" class="block cursor-zoom-in self-start overflow-hidden rounded-2xl border border-line bg-white" data-lightbox={mapImage} data-alt={t('course.mapView')}>
-              <img src={mapImage} alt={t('course.mapView')} loading="lazy" class="h-auto w-full object-contain" />
+          {tab.key === 'map' && mapSrc && (
+            <button type="button" class="block cursor-zoom-in self-start overflow-hidden rounded-2xl border border-line bg-white" data-lightbox={mapSrc} data-alt={t('course.mapView')}>
+              <img src={mapSrc} alt={t('course.mapView')} loading="lazy" class="h-auto w-full object-contain" />
             </button>
           )}
           {(tab.key === 'map' ? mapView : fullItinerary).length > 0 && (
@@ -77,11 +80,11 @@ const tabs = [
                           {row.images.length > 0 && (
                             <span class="flex shrink-0 gap-1.5 pt-1">
                               {row.images.map(src => (
-                                <img src={src} alt="" class="size-5 object-contain" style={`filter:${filter}`} loading="lazy" />
+                                <ResizedImg src={src} resize={{ width: 40 }} alt="" class="size-5 object-contain" style={`filter:${filter}`} loading="lazy" />
                               ))}
                             </span>
                           )}
-                          {row.text && <div class="prose-ar min-w-0 flex-1 text-base" set:html={md(row.text)} />}
+                          {row.text && <div class="prose-ar min-w-0 flex-1 text-base" set:html={richText(row.text)} />}
                         </div>
                       ))}
                     </div>

@@ -1,5 +1,6 @@
 ---
 import Icon, { type IconName } from './Icon.astro';
+import ResizedImg from './ResizedImg.astro';
 import type { Partner, TrustItem } from '~/lib/cms';
 import { formatRating, type Locale } from '~/i18n/config';
 import { useTranslations } from '~/i18n/ui';
@@ -52,10 +53,10 @@ const loop = partners.length > 3 ? [...partners, ...partners] : partners;
             <li aria-hidden={i >= partners.length ? 'true' : undefined}>
               {p.url ? (
                 <a href={p.url} target="_blank" rel="noopener" tabindex={i >= partners.length ? -1 : undefined}>
-                  <img src={p.image} alt={p.name} loading="lazy" class:list={['h-12 w-auto max-w-[160px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0', p.light && 'invert']} />
+                  <ResizedImg src={p.image} resize={{ height: 96 }} alt={p.name} loading="lazy" class:list={['h-12 w-auto max-w-[160px] object-contain opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0', p.light && 'invert']} />
                 </a>
               ) : (
-                <img src={p.image} alt={p.name} loading="lazy" class:list={['h-12 w-auto max-w-[160px] object-contain opacity-70 grayscale', p.light && 'invert']} />
+                <ResizedImg src={p.image} resize={{ height: 96 }} alt={p.name} loading="lazy" class:list={['h-12 w-auto max-w-[160px] object-contain opacity-70 grayscale', p.light && 'invert']} />
               )}
             </li>
           ))}

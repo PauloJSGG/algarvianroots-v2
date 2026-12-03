@@ -7,9 +7,10 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://algarvianroots.com',
   output: 'static',
-  // On Netlify (NETLIFY=true) images are served by Netlify Image CDN; locally
-  // they are optimised at build time with sharp so `astro preview` works.
-  adapter: process.env.NETLIFY ? netlify() : undefined,
+  // Images are always resized at build time with sharp and published as /_astro/ files.
+  // Netlify Image CDN is off on purpose: its URLs embed the original Firebase file
+  // (`/.netlify/images?url=<original>`), which would expose full-size photos.
+  adapter: process.env.NETLIFY ? netlify({ imageCDN: false }) : undefined,
 
   integrations: [
     sitemap({

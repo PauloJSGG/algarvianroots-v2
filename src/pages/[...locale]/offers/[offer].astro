@@ -8,7 +8,7 @@ import CategoryGrid from '~/components/CategoryGrid.astro';
 import { cms, getCategoriesWithCourses } from '~/lib/cms';
 import { getLocaleStaticPaths, type Locale } from '~/i18n/config';
 import { useTranslations } from '~/i18n/ui';
-import { md } from '~/lib/markdown';
+import { richText } from '~/lib/images';
 import { accentStyle } from '~/lib/theme';
 import { site, whatsappUrl } from '~/lib/site';
 
@@ -75,7 +75,7 @@ const heroImage = offer.images[0] || category?.image;
       <div data-reveal>
         <p class="eyebrow">{offer.name}</p>
         <h2 class="heading-lg mt-3">{title}</h2>
-        <div class="prose-ar mt-6 text-lg" set:html={md(offer.mainDescription)} />
+        <div class="prose-ar mt-6 text-lg" set:html={richText(offer.mainDescription)} />
       </div>
       {
         offer.features.length > 0 && (
