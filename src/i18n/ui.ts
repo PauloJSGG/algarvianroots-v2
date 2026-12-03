@@ -73,6 +73,7 @@ const en = {
 
   'course.from': 'From',
   'course.perPerson': 'per person',
+  'course.priceOnRequest': 'Price on request',
   'course.highlights': 'Good to know',
   'course.gallery': 'Gallery',
   'course.itinerary': 'Itinerary',
@@ -233,6 +234,7 @@ const pt: Record<Key, string> = {
 
   'course.from': 'Desde',
   'course.perPerson': 'por pessoa',
+  'course.priceOnRequest': 'Preço sob consulta',
   'course.highlights': 'Informações úteis',
   'course.gallery': 'Galeria',
   'course.itinerary': 'Itinerário',
@@ -391,6 +393,7 @@ const de: Record<Key, string> = {
 
   'course.from': 'Ab',
   'course.perPerson': 'pro Person',
+  'course.priceOnRequest': 'Preis auf Anfrage',
   'course.highlights': 'Gut zu wissen',
   'course.gallery': 'Galerie',
   'course.itinerary': 'Ablauf',

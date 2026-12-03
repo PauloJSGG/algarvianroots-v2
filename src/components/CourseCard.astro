@@ -33,7 +33,11 @@ const price = course.price ? new Intl.NumberFormat(intlLocale[locale], { style: 
       </div>
       <div class="min-w-0 flex-1">
         <p class="font-display text-xl leading-tight text-ink">{course.title}</p>
-        {price && <p class="mt-1 text-sm text-ink-soft">{t('course.from')} <strong class="text-[var(--accent)]">{price}</strong></p>}
+        {course.priceOnRequest ? (
+          <p class="mt-1 text-sm font-semibold text-[var(--accent)]">{t('course.priceOnRequest')}</p>
+        ) : (
+          price && <p class="mt-1 text-sm text-ink-soft">{t('course.from')} <strong class="text-[var(--accent)]">{price}</strong></p>
+        )}
       </div>
       <span class="grid size-10 shrink-0 place-items-center rounded-full bg-[var(--accent-soft)] text-[var(--accent)] transition group-hover:bg-[var(--accent)] group-hover:text-[var(--on-accent)]">
         <Icon name="arrow" class="size-4" />
@@ -43,9 +47,13 @@ const price = course.price ? new Intl.NumberFormat(intlLocale[locale], { style: 
     <a href={href} class:list={['group card img-zoom flex flex-col overflow-hidden transition duration-500 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]', className]} style={cardStyle} {...rest}>
       <div class="relative aspect-[4/3] overflow-hidden bg-sand-deep" transition:name={`course-${course.custom_id}`}>
         <Img src={course.image} alt="" width={800} height={600} sizes={sizes} class="size-full object-cover" />
-        {price && (
+        {(price || course.priceOnRequest) && (
           <span class="absolute top-4 left-4 rounded-full bg-white/95 px-3 py-1.5 text-sm font-semibold text-ink shadow-sm backdrop-blur">
-            {t('course.from')} <span class="text-[var(--accent)]">{price}</span>
+            {course.priceOnRequest ? (
+              <span class="text-[var(--accent)]">{t('course.priceOnRequest')}</span>
+            ) : (
+              <>{t('course.from')} <span class="text-[var(--accent)]">{price}</span></>
+            )}
           </span>
         )}
       </div>

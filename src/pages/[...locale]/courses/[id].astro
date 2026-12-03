@@ -120,7 +120,11 @@ const jsonLd = {
       }
     </Fragment>
     <div class="hero-in mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-white/90" style="--d:320ms">
-      {price && <span>{t('course.from')} <span class="text-lg text-brand-yellow">{price}</span> {t('course.perPerson')}</span>}
+      {course.priceOnRequest ? (
+        <span class="text-lg text-brand-yellow">{t('course.priceOnRequest')}</span>
+      ) : (
+        price && <span>{t('course.from')} <span class="text-lg text-brand-yellow">{price}</span> {t('course.perPerson')}</span>
+      )}
       {rating > 0 && <span class="inline-flex items-center gap-1.5"><Icon name="star" class="size-4 text-brand-yellow" />{formatRating(rating, locale)} · {(reviews.length === 1 ? t('reviews.countOne') : t('reviews.count', { n: reviews.length }))}</span>}
     </div>
   </Hero>
@@ -187,7 +191,9 @@ const jsonLd = {
       <aside class="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:self-start">
         <div class="card overflow-hidden" data-reveal>
           <div class="bg-[var(--accent)] px-6 py-5 text-[var(--on-accent)]">
-            {price ? (
+            {course.priceOnRequest ? (
+              <p class="font-display text-3xl leading-tight">{t('course.priceOnRequest')}</p>
+            ) : price ? (
               <p class="text-sm opacity-85">{t('course.from')} <span class="font-display block text-4xl leading-tight opacity-100">{price}</span><span class="opacity-85">{t('course.perPerson')}</span></p>
             ) : (
               <p class="font-display text-3xl">{t('course.bookTitle')}</p>
@@ -269,6 +275,7 @@ const jsonLd = {
     title={course.title}
     guid={showPluralo ? course.pluralo_id : undefined}
     price={price}
+    priceOnRequest={course.priceOnRequest}
     whatsappHref={whatsappHref}
   />
 </Base>

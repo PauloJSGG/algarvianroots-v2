@@ -26,7 +26,10 @@ export interface CourseSummary {
   title: string;
   image: string;
   color: BrandColor;
+  /** "From" price per person; null when the price is on request. */
   price: number | null;
+  /** CMS `price_on_request`: show "Price on request" instead of a price. */
+  priceOnRequest: boolean;
   priority: number;
   categoryId: string | null;
   /** Page exists but the course is left out of listings. */

@@ -59,7 +59,8 @@ const categories: Array<Omit<Category, 'name'> & { name: L<string> }> = [
   { id: 'cat-tailormade', custom_id: 'tailormade', priority: 5, image: photo('tailor'), name: { en: 'Tailor-made trips', pt: 'Viagens à medida' } },
 ];
 
-type CourseFixture = Omit<CourseSummary, 'title' | 'hidden'> & {
+type CourseFixture = Omit<CourseSummary, 'title' | 'hidden' | 'priceOnRequest'> & {
+  priceOnRequest?: boolean;
   title: L<string>;
   lead: L<string>;
   description: L<string>;
@@ -106,7 +107,7 @@ const courses: CourseFixture[] = [
     description: { en: 'A morning in the lagoon with an ornithologist, binoculars and scope included.', pt: 'Uma manhã na lagoa com um ornitólogo, binóculos e telescópio incluídos.' },
   },
   {
-    id: 'c6', custom_id: 'wine-and-cheese', categoryId: 'cat-food', color: 'yellow-darker', price: 50, priority: 6, image: photo('wine'),
+    id: 'c6', custom_id: 'wine-and-cheese', categoryId: 'cat-food', color: 'yellow-darker', price: 50, priceOnRequest: true, priority: 6, image: photo('wine'),
     title: { en: 'Wine & goat cheese afternoon', pt: 'Tarde de vinho e queijo de cabra' },
     lead: { en: 'Small family wineries and a shepherd in the serra', pt: 'Pequenas adegas familiares e um pastor na serra' },
     description: { en: 'Taste natural wines and fresh cheese where they are made.', pt: 'Prove vinhos naturais e queijo fresco onde são feitos.' },
@@ -118,7 +119,8 @@ const fullCourse = (c: CourseFixture, locale: Locale): Course => ({
   custom_id: c.custom_id,
   categoryId: c.categoryId,
   color: c.color,
-  price: c.price,
+  price: c.priceOnRequest ? null : c.price,
+  priceOnRequest: c.priceOnRequest ?? false,
   priority: c.priority,
   image: c.image,
   title: pick(c.title, locale),

@@ -9,10 +9,12 @@ interface Props {
   /** Pluralo guid; omit to show WhatsApp instead of the booking widget. */
   guid?: string;
   price?: string | null;
+  /** Show "Price on request" instead of the price. */
+  priceOnRequest?: boolean;
   whatsappHref: string;
 }
 
-const { locale, title, guid, price, whatsappHref } = Astro.props;
+const { locale, title, guid, price, priceOnRequest = false, whatsappHref } = Astro.props;
 const t = useTranslations(locale);
 ---
 
@@ -22,7 +24,11 @@ const t = useTranslations(locale);
 >
   <div class="min-w-0 flex-1">
     <p class="truncate text-sm font-bold text-ink">{title}</p>
-    {price && <p class="text-xs text-ink-soft">{t('course.from')} <strong class="text-[var(--accent)]">{price}</strong></p>}
+    {priceOnRequest ? (
+      <p class="text-xs font-semibold text-[var(--accent)]">{t('course.priceOnRequest')}</p>
+    ) : (
+      price && <p class="text-xs text-ink-soft">{t('course.from')} <strong class="text-[var(--accent)]">{price}</strong></p>
+    )}
   </div>
   {
     guid ? (
