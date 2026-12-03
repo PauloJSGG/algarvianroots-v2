@@ -35,6 +35,7 @@ const en = {
   'whatsapp.tooltip': 'Questions? Chat with us',
 
   'home.eyebrow': 'Ecotourism · Algarve',
+  'home.aboutLink': 'Get to know us',
   'home.discoverTitle': 'Discover the Algarve',
   'home.discoverText': 'Stunning landscapes and authentic stories that make the Algarve unique',
   'home.storiesTitle': 'Stories from the Algarve',
@@ -196,6 +197,7 @@ const pt: Record<Key, string> = {
   'whatsapp.tooltip': 'Dúvidas? Fale connosco',
 
   'home.eyebrow': 'Ecoturismo · Algarve',
+  'home.aboutLink': 'Conheça-nos',
   'home.discoverTitle': 'Descubra o Algarve',
   'home.discoverText': 'Paisagens deslumbrantes e histórias autênticas que tornam o Algarve único',
   'home.storiesTitle': 'Histórias do Algarve',
@@ -355,6 +357,7 @@ const de: Record<Key, string> = {
   'whatsapp.tooltip': 'Fragen? Schreiben Sie uns',
 
   'home.eyebrow': 'Ökotourismus · Algarve',
+  'home.aboutLink': 'Lernen Sie uns kennen',
   'home.discoverTitle': 'Entdecken Sie die Algarve',
   'home.discoverText': 'Atemberaubende Landschaften und authentische Geschichten, die die Algarve einzigartig machen',
   'home.storiesTitle': 'Geschichten von der Algarve',

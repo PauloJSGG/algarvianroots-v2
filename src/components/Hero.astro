@@ -17,9 +17,11 @@ interface Props {
   /** Shared-element View Transition name (morphs from the card that linked here). */
   transitionName?: string;
   scrollTarget?: string;
+  /** Link under the subtitle to where the full story continues (the subtitle is clamped on phones). */
+  more?: { href: string; label: string };
 }
 
-const { locale, title, eyebrow, subtitle, image, video, size = 'tall', transitionName, scrollTarget } = Astro.props;
+const { locale, title, eyebrow, subtitle, image, video, size = 'tall', transitionName, scrollTarget, more } = Astro.props;
 const t = useTranslations(locale);
 // Poster shown before the video plays: a resized copy, never the original upload.
 const poster = video && image ? await resized(image, { width: 1920, quality: 70 }) : '';
@@ -59,6 +61,16 @@ const heights = {
       {eyebrow && <p class="eyebrow hero-in hero-text-shadow !text-brand-yellow md:text-sm" style="--d:0ms">{eyebrow}</p>}
       <h1 class="hero-in hero-text-shadow heading-xl mt-4" style="--d:80ms">{title}</h1>
       {subtitle && <p class="hero-in hero-text-shadow mt-6 line-clamp-4 max-w-2xl text-lg text-white md:line-clamp-none md:text-xl" style="--d:160ms">{subtitle}</p>}
+      {
+        subtitle && more && (
+          <a href={more.href} class="hero-in hero-text-shadow group mt-3 inline-flex items-center gap-2 font-semibold text-brand-yellow md:mt-4 md:text-lg" style="--d:200ms">
+            <span class="underline decoration-brand-yellow/40 decoration-2 underline-offset-[6px] transition-[text-decoration-color] duration-300 group-hover:decoration-brand-yellow group-focus-visible:decoration-brand-yellow">
+              {more.label}
+            </span>
+            <Icon name="arrow" class="size-4 transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1" />
+          </a>
+        )
+      }
       <div class="hero-in mt-8 flex flex-wrap gap-3 empty:hidden" style="--d:240ms"><slot name="actions" /></div>
       <slot />
     </div>
