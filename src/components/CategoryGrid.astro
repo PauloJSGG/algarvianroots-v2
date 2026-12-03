@@ -103,7 +103,7 @@ const count = (c: CategoryWithCourses) => {
     .map(category => (
       <dialog
         id={`category-${category.id}`}
-        class="cat-sheet m-auto mb-0 w-full max-w-none overflow-hidden rounded-t-[1.75rem] bg-white p-0 sm:mb-auto sm:w-[min(40rem,calc(100vw-2rem))] sm:rounded-[1.75rem]"
+        class="cat-sheet m-auto w-[min(40rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-[1.75rem] bg-white p-0"
         aria-labelledby={`category-${category.id}-title`}
       >
         <div class="relative h-36 overflow-hidden bg-brand-green sm:h-44">

@@ -21,25 +21,25 @@ const t = useTranslations(locale);
   data-default-guid={site.defaultPluraloGuid}
   aria-labelledby="booking-title"
 >
-  <div class="flex max-h-[92dvh] flex-col">
-    <div class="flex items-center justify-between gap-4 bg-brand-green px-6 py-4 text-white">
+  <!-- Fixed-height column: header, the booking widget (scrolls inside itself), and the WhatsApp
+       bar pinned at the bottom so it is always visible without scrolling, on any screen. -->
+  <div class="flex h-[min(50rem,92dvh)] flex-col">
+    <div class="flex shrink-0 items-center justify-between gap-4 bg-brand-green px-6 py-4 text-white">
       <h2 id="booking-title" class="text-2xl">{t('booking.title')}</h2>
       <button type="button" data-dialog-close class="grid size-10 place-items-center rounded-full bg-white/15 transition hover:rotate-90 hover:bg-white hover:text-brand-green" aria-label={t('nav.close')}>
         <Icon name="close" />
       </button>
     </div>
-    <div class="min-h-0 flex-1 overflow-y-auto">
-      <iframe title={t('booking.iframe')} class="block h-[min(640px,68dvh)] w-full border-0" loading="lazy"></iframe>
-      <div class="flex flex-col items-start gap-4 border-t border-line bg-sand px-6 py-5 sm:flex-row sm:items-center">
-        <div class="flex-1">
-          <p class="font-bold text-ink">{t('booking.altTitle')}</p>
-          <p class="text-sm text-ink-soft">{t('booking.altText')}</p>
-        </div>
-        <a href={whatsappUrl(t('whatsapp.message'))} target="_blank" rel="noopener" class="btn btn-whatsapp w-full sm:w-auto">
-          <Icon name="whatsapp" />
-          {t('cta.whatsapp')}
-        </a>
+    <iframe title={t('booking.iframe')} class="block min-h-0 w-full flex-1 border-0" loading="lazy"></iframe>
+    <div class="flex shrink-0 flex-col gap-2 border-t border-line bg-sand px-4 py-3 sm:flex-row sm:items-center sm:gap-4 sm:px-6 sm:py-5">
+      <div class="min-w-0 flex-1">
+        <p class="font-bold text-ink">{t('booking.altTitle')}</p>
+        <p class="hidden text-sm text-ink-soft sm:block">{t('booking.altText')}</p>
       </div>
+      <a href={whatsappUrl(t('whatsapp.message'))} target="_blank" rel="noopener" class="btn btn-whatsapp w-full sm:w-auto">
+        <Icon name="whatsapp" />
+        {t('cta.whatsapp')}
+      </a>
     </div>
   </div>
 </dialog>

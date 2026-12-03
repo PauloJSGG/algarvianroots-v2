@@ -53,6 +53,9 @@
   }
 
   html {
+    /* Safety net: decorations that poke past the edge must not widen the page on phones
+       (that stretches the fixed header and cuts off its right side). */
+    overflow-x: clip;
     scroll-behavior: smooth;
     scroll-padding-top: calc(var(--header-h) + 1rem);
     -webkit-text-size-adjust: 100%;
