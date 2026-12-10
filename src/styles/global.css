@@ -375,6 +375,18 @@
   .prose-ar img {
     border-radius: 1.25rem;
   }
+  .prose-ar .video-embed {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 1.25rem;
+    background: var(--color-ink);
+  }
+  .prose-ar .video-embed iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
   .prose-ar blockquote {
     border-left: 4px solid var(--accent);
     padding-left: 1.25rem;
