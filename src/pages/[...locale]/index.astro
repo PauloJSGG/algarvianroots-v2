@@ -10,6 +10,7 @@ import Reviews from '~/components/Reviews.astro';
 import BlogCard from '~/components/BlogCard.astro';
 import TrustStrip from '~/components/TrustStrip.astro';
 import RecentlyViewed from '~/components/RecentlyViewed.astro';
+import VoucherPromo from '~/components/VoucherPromo.astro';
 import rockGreen from '~/assets/rocks/rock-green-1.png';
 import rockYellow from '~/assets/rocks/rock-yellow-2.png';
 import rockBlue from '~/assets/rocks/rock-blue-1.png';
@@ -85,6 +86,7 @@ const experienceCount = new Set(categories.flatMap(c => c.courses.map(course => 
       <div class="mt-12">
         <CategoryGrid categories={categories} locale={locale} />
       </div>
+      <VoucherPromo locale={locale} class="mt-16 md:mt-24" />
     </div>
   </section>
 

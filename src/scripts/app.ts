@@ -182,8 +182,13 @@ document.addEventListener('click', event => {
     return;
   }
 
-  const wa = target.closest<HTMLAnchorElement>('a[href^="https://wa.me/"]');
-  if (wa) track('contact', { method: 'whatsapp' });
+  const contact = target.closest<HTMLAnchorElement>('a[href^="https://wa.me/"], a[href^="mailto:"]');
+  if (contact) {
+    track('contact', {
+      method: contact.href.startsWith('mailto:') ? 'email' : 'whatsapp',
+      ...(contact.closest('[data-voucher]') ? { context: 'voucher' } : {}),
+    });
+  }
 });
 
 document.addEventListener('keydown', event => {

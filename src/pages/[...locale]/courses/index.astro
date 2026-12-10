@@ -7,6 +7,7 @@ import CourseCard from '~/components/CourseCard.astro';
 import Reviews from '~/components/Reviews.astro';
 import TrustStrip from '~/components/TrustStrip.astro';
 import RecentlyViewed from '~/components/RecentlyViewed.astro';
+import VoucherPromo from '~/components/VoucherPromo.astro';
 import { cms, getCategoriesWithCourses } from '~/lib/cms';
 import { getLocaleStaticPaths, type Locale } from '~/i18n/config';
 import { localePath } from '~/i18n/paths';
@@ -68,6 +69,8 @@ const why = [
         </div>
         <p class="text-lg leading-relaxed text-ink-soft">{t('courses.intro')}</p>
       </div>
+
+      <VoucherPromo locale={locale} variant="strip" class="mt-10" />
 
       <div class="sticky top-[var(--header-h)] z-30 -mx-4 mt-10 bg-sand/90 px-4 py-3 backdrop-blur sm:mx-0 sm:px-0" data-filter-group="experiences">
         <div class="flex gap-2 overflow-x-auto [scrollbar-width:none]" role="group" aria-label={t('courses.subtitle')}>

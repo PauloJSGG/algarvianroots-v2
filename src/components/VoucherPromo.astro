@@ -1,0 +1,180 @@
+---
+// Gift vouchers are sold by contacting the team (WhatsApp or email), so this is a promo with
+// two contact buttons rather than a checkout.
+//   variant="feature": full card with a voucher illustration (homepage, under the experiences).
+//   variant="strip":   compact ticket-shaped banner (experiences page, under the intro).
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import rockBrown from '~/assets/rocks/rock-brown-1.png';
+import rockBlue from '~/assets/rocks/rock-blue-2.png';
+import type { Locale } from '~/i18n/config';
+import { useTranslations } from '~/i18n/ui';
+import { site, whatsappUrl } from '~/lib/site';
+
+interface Props {
+  locale: Locale;
+  variant?: 'feature' | 'strip';
+  class?: string;
+}
+
+const { locale, variant = 'feature', class: className } = Astro.props;
+const t = useTranslations(locale);
+
+const whatsappHref = whatsappUrl(t('voucher.whatsappMessage'));
+const mailHref = `mailto:${site.email}?subject=${encodeURIComponent(`${t('voucher.emailSubject')} — ${site.name}`)}&body=${encodeURIComponent(t('voucher.emailBody'))}`;
+const steps = [t('voucher.step1'), t('voucher.step2'), t('voucher.step3')];
+---
+
+{
+  variant === 'strip' ? (
+    <aside class:list={['voucher-strip-wrap', className]} data-voucher data-reveal aria-labelledby="voucher-strip-title">
+      <div class="voucher-strip relative isolate flex flex-col overflow-hidden rounded-[1.75rem] bg-white sm:flex-row">
+      <div class="voucher-strip-stub flex items-center gap-4 bg-brand-yellow px-6 py-5 text-ink sm:w-44 sm:shrink-0 sm:flex-col sm:justify-center sm:gap-2 sm:px-4 sm:text-center">
+        <Icon name="gift" class="size-9 shrink-0" />
+        <span class="text-[0.7rem] font-bold tracking-[0.18em] uppercase">{t('voucher.eyebrow')}</span>
+      </div>
+      <div class="flex flex-1 flex-col gap-5 p-6 lg:flex-row lg:items-center lg:gap-8 lg:py-5 lg:pr-5">
+        <div class="flex-1">
+          <h2 id="voucher-strip-title" class="font-display text-2xl leading-tight text-ink md:text-[1.75rem]">{t('voucher.stripTitle')}</h2>
+          <p class="mt-1.5 text-ink-soft">{t('voucher.stripText')}</p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <a href={whatsappHref} target="_blank" rel="noopener" class="btn btn-whatsapp">
+            <Icon name="whatsapp" />
+            {t('cta.whatsappShort')}
+          </a>
+          <a href={mailHref} class="btn btn-outline">
+            <Icon name="mail" />
+            {t('voucher.email')}
+          </a>
+        </div>
+      </div>
+      </div>
+    </aside>
+  ) : (
+    <section class:list={['voucher relative isolate overflow-hidden rounded-[2rem] bg-sand-deep/70 ring-1 ring-line', className]} data-voucher data-reveal aria-labelledby="voucher-title">
+      <Image src={rockBrown} alt="" width={180} class="pointer-events-none absolute -bottom-10 -left-8 -z-10 w-28 rotate-12 opacity-80 md:w-36" aria-hidden="true" />
+      <Image src={rockBlue} alt="" width={160} class="pointer-events-none absolute -top-12 -right-10 -z-10 w-28 -rotate-12 opacity-75 md:w-36" aria-hidden="true" />
+
+      <div class="grid items-center gap-12 p-6 sm:p-10 md:p-14 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
+        <div>
+          <p class="eyebrow">{t('voucher.eyebrow')}</p>
+          <h2 id="voucher-title" class="heading-lg mt-3 text-ink">{t('voucher.title')}</h2>
+          <p class="mt-5 max-w-xl text-lg leading-relaxed text-ink-soft">{t('voucher.text')}</p>
+
+          <ol class="mt-8 grid gap-3.5">
+            {steps.map((step, i) => (
+              <li class="flex items-center gap-3.5 text-ink">
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-white text-sm font-bold text-[var(--accent)] shadow-[var(--shadow-card)]">{i + 1}</span>
+                <span class="font-medium">{step}</span>
+              </li>
+            ))}
+          </ol>
+
+          <div class="mt-9 flex flex-wrap gap-3">
+            <a href={whatsappHref} target="_blank" rel="noopener" class="btn btn-whatsapp">
+              <Icon name="whatsapp" />
+              {t('cta.whatsapp')}
+            </a>
+            <a href={mailHref} class="btn btn-outline">
+              <Icon name="mail" />
+              {t('voucher.email')}
+            </a>
+          </div>
+        </div>
+
+        <div class="voucher-art relative mx-auto w-full max-w-[30rem] px-2 py-8 sm:px-6" aria-hidden="true">
+          <div class="ticket ticket-back absolute inset-x-2 inset-y-8 bg-brand-yellow sm:inset-x-6" />
+          <div class="ticket ticket-front relative grid grid-cols-[1fr_4.25rem] text-white sm:grid-cols-[1fr_6.5rem]">
+            <div class="flex min-h-[13.5rem] flex-col p-5 sm:min-h-[17rem] sm:p-7">
+              <p class="eyebrow whitespace-nowrap !text-brand-yellow">{t('voucher.card')}</p>
+              <p class="font-display mt-4 text-[1.4rem] leading-[1.1] sm:text-3xl">{t('voucher.cardTitle')}</p>
+              <div class="mt-auto grid gap-3 pt-6 text-[0.7rem] font-semibold tracking-[0.14em] text-white/70 uppercase">
+                <span class="flex items-end gap-3">
+                  {t('voucher.cardFor')}
+                  <span class="mb-0.5 flex-1 border-b border-white/35" />
+                </span>
+                <span class="flex items-end gap-3">
+                  {t('voucher.cardFrom')}
+                  <span class="mb-0.5 flex-1 border-b border-white/35" />
+                </span>
+              </div>
+            </div>
+            <div class="ticket-stub flex flex-col items-center justify-between py-6">
+              <Icon name="gift" class="size-7 text-brand-yellow sm:size-8" />
+              <span class="ticket-brand text-[0.6rem] font-bold tracking-[0.3em] sm:text-[0.7rem] text-white/75 uppercase">{site.name}</span>
+              <span class="size-2 rounded-full bg-brand-yellow" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  /* Ticket shape: rounded card with two half-circle notches where the stub is torn off. */
+  .ticket {
+    --notch: 0.85rem;
+    --stub: 4.25rem;
+    border-radius: 1.5rem;
+    mask:
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+      radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    transition: transform 0.6s var(--ease-out-soft);
+  }
+  @media (min-width: 640px) {
+    .ticket {
+      --stub: 6.5rem;
+    }
+  }
+
+  .ticket-front {
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.14), transparent 55%),
+      radial-gradient(90% 80% at 100% 100%, rgb(0 0 0 / 0.18), transparent 60%),
+      var(--color-brand-green);
+    transform: rotate(-3deg);
+  }
+  /* Masks clip box-shadow, so the shadows are drop-shadows on the (unmasked) parents. */
+  .voucher-art {
+    filter: drop-shadow(0 18px 22px rgb(29 42 34 / 0.22));
+  }
+  .voucher-strip-wrap {
+    filter: drop-shadow(0 1px 1px rgb(29 42 34 / 0.06)) drop-shadow(0 12px 18px rgb(29 42 34 / 0.12));
+  }
+  .ticket-back {
+    transform: rotate(5deg) translate(0.75rem, 0.25rem);
+  }
+  .voucher:hover .ticket-front {
+    transform: rotate(-1.5deg) translateY(-6px);
+  }
+  .voucher:hover .ticket-back {
+    transform: rotate(8deg) translate(1.25rem, 0.5rem);
+  }
+
+  .ticket-stub {
+    border-left: 2px dashed rgb(255 255 255 / 0.3);
+  }
+  .ticket-brand {
+    writing-mode: vertical-rl;
+  }
+
+  /* The strip is a ticket too: notches on the dashed line between stub and text (side by side
+     from sm up; stacked on phones, where it stays a plain card). */
+  .voucher-strip-stub {
+    border-bottom: 2px dashed rgb(29 42 34 / 0.2);
+  }
+  @media (min-width: 640px) {
+    .voucher-strip {
+      --notch: 0.7rem;
+      mask:
+        radial-gradient(circle var(--notch) at 11rem 0, #0000 98%, #000) top / 100% 51% no-repeat,
+        radial-gradient(circle var(--notch) at 11rem 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+    }
+    .voucher-strip-stub {
+      border-bottom: 0;
+      border-right: 2px dashed rgb(29 42 34 / 0.2);
+    }
+  }
+</style>
